@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Omar AlShawa Workspace</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="images/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="fäm Workspace">
+<meta name="theme-color" content="#111214">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f4,#0f1113);--card:light-dark(#ffffff,#181b1e);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#686d73,#9aa1a8);--line:light-dark(#e1e3e5,#2a2f34);--gold:light-dark(#5b6b7a,#9fb0c0);--band:#111214;--soft:light-dark(#eceff2,#222830)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Reddit Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Reddit Sans",system-ui,sans-serif;font-weight:400;margin:0}
+em{color:var(--gold)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+a{color:inherit}
+.wrap{max-width:1920px;margin:0 auto;padding:0 clamp(20px,4vw,72px)}
+@media(min-width:1500px){body{font-size:16px}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.mark{text-decoration:none;text-align:left;line-height:1}
+.mark b{display:block;font:500 34px/1 "Reddit Sans",system-ui,sans-serif;letter-spacing:-.01em}
+.mark span{display:block;font:400 10px/1 "Reddit Sans",sans-serif;letter-spacing:.42em;margin-top:5px;margin-right:-.42em}
+.who{font-size:13px;color:var(--mute);text-align:right}
+.who strong{display:block;color:var(--ink);font-weight:600}
+</style>
+
+
+<style>
+.hero{position:relative;overflow:hidden;background:var(--band);color:#f3efe6;isolation:isolate}
+.hero .ph{position:absolute;inset:0;z-index:-2;background:url(images/villa202-living.jpg) center 60%/cover no-repeat}
+.hero::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,rgba(10,12,14,.88) 0%,rgba(10,12,14,.66) 45%,rgba(10,12,14,.6) 100%)}
+.hero small,.hero h1,.hero p,.stats{text-shadow:0 1px 12px rgba(0,0,0,.5)}
+.stats span{color:#c9d1d8!important}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:28px;align-items:end;min-height:clamp(380px,50vh,560px);padding-block:clamp(56px,6vw,96px) clamp(76px,7vw,110px)}
+.hero small{display:block;color:#a9b8c6;font-size:13px;margin-bottom:10px}
+.hero h1{font-size:clamp(32px,4.2vw,64px);line-height:1.05;font-weight:300}
+.hero h1 em{color:#a9b8c6;font-style:normal;font-weight:400}
+.hero p{margin:12px 0 0;color:#c4cad0;font-size:15px}
+.hero p b{color:#fff;font-weight:600;font-variant-numeric:tabular-nums}
+.stats{display:flex;gap:0;flex-wrap:wrap;padding:18px 10px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:8px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.stats div{padding:4px 20px;border-left:1px solid rgba(255,255,255,.16);text-align:left}
+.stats div:first-child{border-left:0}
+.stats strong{display:block;font:300 clamp(28px,2.4vw,40px)/1.1 "Reddit Sans",sans-serif;color:#fff}
+.stats div{padding-inline:clamp(14px,1.6vw,28px)}
+.stats span{font-size:12px;color:#98a2ac}
+@media(max-width:760px){.hero .wrap{grid-template-columns:1fr}.stats div{padding:4px 14px}.bar .btn{padding:0 16px}}
+</style>
+<section class="hero"><span class="ph" aria-hidden="true"></span><div class="wrap">
+  <div>
+    <h1 id="greet">Good day, <em>Omar</em></h1>
+    <p id="when"></p>
+  </div>
+  <div class="stats">
+    <div><strong id="sApps">–</strong><span>Apps</span></div>
+    <div><strong id="sPin">–</strong><span>Pinned</span></div>
+    <div><strong id="sCat">–</strong><span>Categories</span></div>
+    <div><strong id="sLast">–</strong><span>Last change</span></div>
+  </div>
+</div></section>
+
+<style>
+.bar{display:flex;gap:12px;margin:-30px 0 28px;position:relative;z-index:2}
+.search{flex:1;position:relative}
+.search input{width:100%;height:60px;border:1px solid var(--line);background:var(--card);padding:0 48px 0 20px;font-size:16px;border-radius:8px;box-shadow:0 18px 40px -22px rgba(17,18,20,.45)}
+.search kbd{position:absolute;right:16px;top:19px;font:12px "Reddit Sans",sans-serif;border:1px solid var(--line);padding:1px 7px;color:var(--mute);border-radius:2px}
+.btn{height:48px;padding:0 22px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:600;font-size:13px;letter-spacing:.04em;border-radius:8px;white-space:nowrap}
+.bar .btn{height:60px;padding:0 26px;box-shadow:0 18px 40px -22px rgba(17,18,20,.6)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.layout{display:grid;grid-template-columns:clamp(220px,15vw,280px) minmax(0,1fr);gap:clamp(24px,3vw,48px);padding-bottom:56px}
+.side h2{font:600 12px "Reddit Sans",sans-serif;color:var(--mute);margin:4px 0 10px}
+.side nav{display:flex;flex-direction:column;gap:2px;position:sticky;top:16px}
+.side button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;border:0;background:none;padding:10px 12px;min-height:44px;border-radius:2px;font-size:14px}
+.side button{border-radius:8px!important}.side button:hover{background:var(--card)}
+.side button[aria-current=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.side button[aria-current=true] span:last-child{color:var(--bg);opacity:.7}
+.side button span:last-child{color:var(--mute);font-size:12px}
+.side p{font-size:12px;color:var(--mute);margin:16px 12px}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.side nav{flex-direction:row;overflow-x:auto;position:static}.side button{flex:none}.side p,.side h2{display:none}}
+</style>
+<main class="wrap">
+  <div class="bar">
+    <label class="search"><input id="q" type="search" placeholder="Search apps, categories or links" aria-label="Search apps"><kbd>/</kbd></label>
+    <button class="btn" id="addBtn">+ Add app</button>
+  </div>
+
+<style>
+.form{background:var(--card);border:1px solid var(--line);border-top:2px solid var(--gold);padding:22px;margin-bottom:24px}
+.form h3{font-size:20px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.grid .full{grid-column:1/-1}
+.form label{display:block;font-size:12px;font-weight:600;color:var(--mute)}
+.form input[type=text],.form input[type=url],.form textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);padding:11px 12px;font-size:16px;border-radius:2px}
+.form textarea{min-height:64px;resize:vertical}
+.chk{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important;font-weight:500!important;min-height:44px}
+.chk input{width:18px;height:18px;accent-color:var(--gold)}
+.form .hint{display:block;font-size:12px;color:var(--mute);margin-top:6px;font-weight:400}
+.acts{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}
+.acts .btn{height:44px}
+.err{color:#b3261e;font-size:13px;margin:8px 0 0}
+@media(max-width:600px){.grid{grid-template-columns:1fr}}
+</style>
+  <form class="form" id="form" hidden>
+    <h3 id="fTitle">Add app</h3>
+    <div class="grid">
+      <label>App name<input type="text" id="fName" required maxlength="80"></label>
+      <label>Category<input type="text" id="fCat" list="cats" required maxlength="60"><datalist id="cats"></datalist></label>
+      <label class="full">Link (URL)<input type="url" id="fUrl" required placeholder="https://"></label>
+      <label class="full">Where its data lives (optional)<input type="url" id="fData" placeholder="https://  Google Sheet, OneDrive folder or data link"><small class="hint">Lets the assistant look inside this app. To add a document folder, paste the OneDrive or SharePoint folder link as the Link above.</small></label>
+      <label class="full">Short description (optional)<textarea id="fDesc" maxlength="160" placeholder="What it's for"></textarea></label>
+      <label class="chk full"><input type="checkbox" id="fPin">Pin to Quick launch</label>
+    </div>
+    <p class="err" id="fErr" hidden></p>
+    <div class="acts"><button class="btn" type="submit" id="fSave">Save</button><button class="btn ghost" type="button" id="fCancel">Cancel</button></div>
+  </form>
+
+  <div class="layout">
+    <aside class="side"><h2>Categories</h2><nav id="nav"></nav><p>Links open in a new tab. Changes save to the sheet straight away and show on every device.</p></aside>
+
+<style>
+.sec{margin-bottom:34px}
+.sec>header{display:flex;align-items:center;gap:12px;margin-bottom:14px}
+.sec h2{font-size:24px;font-weight:400;white-space:nowrap}
+.sec h2 em{font-style:normal;color:var(--gold)}
+.sec hr{flex:1;border:0;border-top:1px solid var(--line);margin:0}
+.sec>header span{font-size:12px;color:var(--mute);white-space:nowrap;border:1px solid var(--line);border-radius:999px;padding:3px 11px;background:var(--card)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(14px,1.2vw,20px)}
+@media(max-width:1500px){.cards{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:1fr}}
+.card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:10px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,box-shadow .18s,border-color .18s}
+.card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -22px rgba(17,18,20,.4);border-color:color-mix(in srgb,var(--gold) 40%,var(--line))}
+.card .go{position:absolute;top:14px;right:16px;font-size:16px;color:var(--mute);opacity:0;transition:opacity .18s}
+.card:hover .go{opacity:1}
+.card a.body{display:flex;gap:14px;padding:clamp(16px,1.3vw,22px);text-decoration:none;flex:1}
+.ic{flex:none;width:46px;height:46px;border-radius:10px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:500 18px "Reddit Sans",sans-serif}
+.card h3{font:600 16px/1.3 "Reddit Sans",sans-serif;padding-right:18px}
+.card p{margin:3px 0 0;font-size:13px;color:var(--mute);line-height:1.45}
+.card .u{font:12px ui-monospace,Menlo,monospace;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:6px}
+.card .d{font-size:12px;color:var(--mute)}
+.card footer{display:flex;align-items:center;border-top:1px solid var(--line);padding:0 8px;background:color-mix(in srgb,var(--soft) 45%,var(--card))}
+.card footer button{border:0;background:none;font-size:12px;color:var(--mute);min-height:40px;padding:0 9px}
+.card footer button:hover{color:var(--ink)}
+.card footer .on{color:var(--gold);font-weight:600}
+.card footer .sp{flex:1}
+.card .confirm{display:flex;align-items:center;gap:6px;padding:6px 10px;border-top:1px solid var(--line);font-size:12px;background:var(--soft)}
+.card .confirm b{flex:1;font-weight:600}
+.card .confirm button{border:1px solid var(--line);background:var(--card);min-height:34px;padding:0 10px;font-size:12px}
+.card .confirm .del{background:#8c2a20;color:#fff;border-color:#8c2a20}
+.state{padding:40px 20px;text-align:center;color:var(--mute);border:1px dashed var(--line)}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;font-size:13px;border-radius:2px;opacity:0;pointer-events:none;transition:opacity .2s}
+.toast.show{opacity:1}
+</style>
+    <div id="list"><div class="state" id="loading">Loading Omar's workspace…</div></div>
+  </div>
+</main>
+
+<style>
+.foot{border-top:1px solid var(--line);padding:22px 0;font-size:12px;color:var(--mute)}
+.foot .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.foot i{font-family:"Reddit Sans",sans-serif;font-style:normal;letter-spacing:.04em}
+</style>
+<footer class="foot"><div class="wrap"><span>Omar AlShawa Workspace · fäm Interior</span><i>fäm Interior</i></div></footer>
+
+<style>
+/* fäm assistant robot (original design for this workspace) */
+#bot{position:fixed;right:22px;bottom:18px;z-index:30;width:84px;height:96px;border:0;background:none;padding:0;touch-action:none;cursor:grab}
+#bot:active{cursor:grabbing}
+#bot .au{position:absolute;left:50%;top:44%;width:150px;height:150px;margin:-75px 0 0 -75px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(226,240,255,.95) 0%,rgba(178,214,248,.6) 28%,rgba(130,180,232,.24) 50%,rgba(130,180,232,0) 70%);animation:aura 3.4s ease-in-out infinite}
+#bot .au::after{content:"";position:absolute;inset:34px;border-radius:50%;border:1.5px solid rgba(214,234,255,.75);box-shadow:0 0 18px rgba(190,222,255,.8),inset 0 0 12px rgba(190,222,255,.5);animation:halo 3.4s ease-out infinite}
+@keyframes aura{0%,100%{opacity:.7;transform:scale(.9)}50%{opacity:1;transform:scale(1.08)}}
+@keyframes halo{0%{opacity:.9;transform:scale(.8)}75%,100%{opacity:0;transform:scale(1.35)}}
+#bot[aria-expanded=true] .au::after{animation:none;opacity:0}
+#bot .fl{position:absolute;inset:0 0 12px;animation:bob 4.2s ease-in-out infinite;filter:drop-shadow(0 10px 18px rgba(10,12,14,.4)) drop-shadow(0 0 16px rgba(205,228,255,.75));transition:transform .25s}
+#bot:hover .fl{transform:translateY(-3px) scale(1.04)}
+#bot .sh{position:absolute;left:22%;right:22%;bottom:2px;height:9px;border-radius:50%;background:radial-gradient(closest-side,rgba(10,12,14,.38),rgba(10,12,14,0));animation:shd 4.2s ease-in-out infinite}
+#bot svg,#chat .av svg{width:100%;height:100%;display:block;overflow:visible}
+#bot .um circle{animation:um 3.6s ease-in-out infinite}#bot .um circle+circle{animation-delay:.5s}
+#bot .eyes{transition:transform .18s ease-out}
+#bot .eo,#chat .av .eo{transform-box:fill-box;transform-origin:center;animation:blk 5.5s infinite}
+#bot .eh,#chat .av .eh{opacity:0;transition:opacity .2s}
+#bot.tk .eo,#chat .av.tk .eo{opacity:0}#bot.tk .eh,#chat .av.tk .eh{opacity:1}
+#bot .sm,#chat .av .sm{transform-box:fill-box;transform-origin:50% 0;transition:transform .2s}
+#bot:hover .sm{transform:scale(1.15,1.3)}
+#bot.tk .sm,#chat .av.tk .sm{animation:smile .34s ease-in-out infinite alternate}
+@keyframes smile{from{transform:scale(1,.7)}to{transform:scale(1.18,1.55)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes shd{0%,100%{transform:scaleX(1);opacity:1}50%{transform:scaleX(.78);opacity:.6}}
+@keyframes um{0%,100%{opacity:.55}50%{opacity:1}}
+@keyframes blk{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.12)}}
+#hey{position:fixed;right:118px;bottom:40px;z-index:30;display:flex;align-items:flex-start;width:280px;max-width:calc(100vw - 132px);background:rgba(20,23,26,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);color:#f2f5f7;border:1px solid rgba(255,255,255,.12);border-radius:18px 18px 6px 18px;box-shadow:0 22px 50px -18px rgba(0,0,0,.6);transform-origin:100% 80%;animation:hpop .5s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes hpop{from{opacity:0;transform:translateY(8px) scale(.85)}}
+#hey[data-s=r]{border-radius:18px 18px 18px 6px}#hey[data-s=n]{border-radius:18px}
+#hey button{background:none;border:0;text-align:left;color:inherit}
+#hg{flex:1;padding:14px 0 15px 18px;font:15px/1.4 "Reddit Sans",sans-serif}
+#hg b{display:block;font-size:18px;font-weight:600;letter-spacing:-.01em}#hg span{color:#b9c3cb}
+#hc2{min-width:44px;min-height:44px;font-size:20px;color:#8f9aa3!important;text-align:center!important}
+#chat{position:fixed;right:18px;bottom:122px;z-index:31;width:min(430px,calc(100vw - 32px));height:min(680px,calc(100dvh - 150px));background:#fff;color:#16181a;border-radius:18px;overflow:hidden;display:grid;grid-template-rows:auto 1fr auto auto;box-shadow:0 30px 70px -20px rgba(10,12,14,.55),0 0 0 1px rgba(10,12,14,.06)}
+#chat[hidden],#hey[hidden]{display:none!important}
+#chat .hd{display:flex;align-items:center;gap:12px;padding:14px 10px 14px 16px;background:linear-gradient(180deg,#1d2125,#121416);color:#fff}
+#chat .hd .av{width:44px;height:46px;flex:none}
+#chat .hd b{flex:1;font:600 17px "Reddit Sans",sans-serif}#chat .hd b small{display:block;font:400 12px "Reddit Sans",sans-serif;color:#aeb8c0}
+#chat .hd b small i{display:inline-block;width:7px;height:7px;border-radius:50%;background:#7fd3a6;margin-right:6px;vertical-align:1px;box-shadow:0 0 8px #7fd3a6}
+#chat .hd button{border:0;background:none;width:44px;height:44px;font-size:24px;color:#aeb8c0}
+#log{overflow:auto;padding:18px 16px;display:flex;flex-direction:column;gap:12px;font-size:15px;line-height:1.5;background:#f6f7f8}
+#log>div{max-width:88%;white-space:pre-line;overflow-wrap:anywhere}
+#log .ai{align-self:flex-start;background:#fff;border:1px solid #e6e9ec;padding:11px 14px;border-radius:16px 16px 16px 6px}
+#log .me{align-self:flex-end;background:#16181a;color:#fff;padding:10px 14px;border-radius:16px 16px 6px 16px}
+#log .tyd2{display:inline-flex;gap:5px;padding:4px 0}#log .tyd2 em{width:7px;height:7px;border-radius:50%;background:#5b6b7a;animation:tdot 1s ease-in-out infinite}#log .tyd2 em:nth-child(2){animation-delay:.15s}#log .tyd2 em:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:none;opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.fc{display:flex;flex-direction:column;gap:8px;margin-top:10px;white-space:normal}
+.fi{background:#f6f7f8;border:1px solid #e3e7ea;border-radius:12px;padding:10px 12px}
+.fi b{display:block;font-size:14px;font-weight:600}.fi span{display:block;font-size:12px;color:#6a7178;margin-top:2px}
+.fi .fa{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.fi .fa a,.fi .fa button,.msbtn{font:600 13px "Reddit Sans",sans-serif;border:1px solid #d3dae0;background:#fff;color:#16181a;border-radius:9px;padding:0 12px;height:36px;display:inline-flex;align-items:center;text-decoration:none;cursor:pointer}
+.fi .fa a.pri,.msbtn{background:#16181a;color:#fff;border-color:#16181a}
+#chips2{display:flex;gap:8px;overflow-x:auto;padding:10px 16px;background:#f6f7f8}#chips2:empty{display:none}#chips2 button{flex:none;border:1px solid #d3dae0;background:#fff;border-radius:999px;padding:7px 13px;font-size:14px;min-height:38px}
+#ask2{display:flex;gap:8px;padding:12px 14px;border-top:1px solid #e6e9ec;background:#fff}
+#ask2 input{flex:1;height:46px;border:1px solid #d3dae0;border-radius:12px;padding:0 14px;font-size:16px}
+#ask2 button{height:46px;padding:0 18px;border:0;border-radius:12px;background:#16181a;color:#fff;font-weight:600}
+#ask2 #att,#ask2 #mic{width:46px;padding:0;background:#eef1f3;color:#16181a;font-size:19px;flex:none}
+#ask2 #mic.on{background:#b3261e;color:#fff;animation:micp 1.2s ease-in-out infinite}@keyframes micp{50%{box-shadow:0 0 0 7px rgba(179,38,30,.18)}}
+#chat .hd .hb{width:38px;height:34px;font:600 13px "Reddit Sans",sans-serif;border:1px solid #ffffff2e;border-radius:9px;color:#dfe6ec;margin-right:2px}#chat .hd .hb[aria-pressed=true]{background:#ffffff22;color:#fff}
+#log .ai[dir=rtl]{text-align:right}
+.flow{display:flex;flex-direction:column;align-items:stretch;gap:0;margin-top:10px;white-space:normal}
+.flow .lbl{font:600 11px "Reddit Sans",sans-serif;letter-spacing:.08em;text-transform:uppercase;color:#6a7178;margin:6px 0}
+.flow .lane{display:flex;gap:6px}.flow .st{flex:1;background:#f6f7f8;border:1px solid #e3e7ea;border-radius:10px;padding:8px 10px;font-size:13px;line-height:1.35}
+.flow .st b{display:block;font-weight:600}.flow .st i{font-style:normal;color:#5b6b7a;font-weight:600}.flow .st s{color:#9aa1a8}
+.flow .st.slow{border-color:#b3261e;background:#fdf1f0}.flow .ar{text-align:center;color:#9aa1a8;font-size:14px;line-height:16px}
+.flow .tot{margin-top:6px;font-size:13px;font-weight:600}
+@media (prefers-reduced-motion:reduce){#ask2 #mic.on{animation:none}#bot .au,#bot .au::after,#bot .fl,#bot .sh,#bot .um circle,#bot .eo,#chat .av .eo,#hey,#log .tyd2 em,#bot.tk .sm,#chat .av.tk .sm{animation:none!important}}
+@media(max-width:699px){#chat{right:8px;left:8px;width:auto;bottom:112px;height:calc(100dvh - 130px)}}
+</style>
+<button id="bot" type="button" aria-label="Ask the fäm assistant" aria-expanded="false"><span class="au"></span><span class="fl"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".55" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="fs" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114"/><stop offset="1" stop-color="#05070a"/></linearGradient><filter id="fg" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="um" filter="url(#fg)"><circle cx="40" cy="9" r="4.2" fill="#eaf4ff"/><circle cx="60" cy="9" r="4.2" fill="#eaf4ff"/></g><rect x="9" y="18" width="82" height="70" rx="30" fill="url(#fh)" stroke="#ffffff26" stroke-width="1.2"/><path d="M24 25c8-4 44-4 52 0" stroke="#ffffff2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="32" width="64" height="42" rx="19" fill="url(#fs)" stroke="#ffffff14"/><g class="eyes" filter="url(#fg)"><g class="eo"><rect x="33" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/><rect x="58" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/></g><g class="eh" fill="none" stroke="#eaf4ff" stroke-width="3.4" stroke-linecap="round"><path d="M32.5 52q5-6.5 10 0"/><path d="M57.5 52q5-6.5 10 0"/></g></g><g class="mw" filter="url(#fg)"><path class="sm" d="M41 63.5q9 7 18 0" stroke="#eaf4ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g></svg></span><span class="sh"></span></button>
+<div id="hey" hidden><button id="hg" type="button"><b>Hi Omar,</b><span>how can I help you today?</span></button><button id="hc2" type="button" aria-label="Close message">×</button></div>
+<div id="chat" role="dialog" aria-label="fäm assistant" hidden><div class="hd"><span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".55" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="fs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114"/><stop offset="1" stop-color="#05070a"/></linearGradient><filter id="fg2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="um" filter="url(#fg2)"><circle cx="40" cy="9" r="4.2" fill="#eaf4ff"/><circle cx="60" cy="9" r="4.2" fill="#eaf4ff"/></g><rect x="9" y="18" width="82" height="70" rx="30" fill="url(#fh2)" stroke="#ffffff26" stroke-width="1.2"/><path d="M24 25c8-4 44-4 52 0" stroke="#ffffff2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="32" width="64" height="42" rx="19" fill="url(#fs2)" stroke="#ffffff14"/><g class="eyes" filter="url(#fg2)"><g class="eo"><rect x="33" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/><rect x="58" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/></g><g class="eh" fill="none" stroke="#eaf4ff" stroke-width="3.4" stroke-linecap="round"><path d="M32.5 52q5-6.5 10 0"/><path d="M57.5 52q5-6.5 10 0"/></g></g><g class="mw" filter="url(#fg2)"><path class="sm" d="M41 63.5q9 7 18 0" stroke="#eaf4ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g></svg></span><b>fäm assistant<small><i></i>Online · chats and finds your documents</small></b><button id="lang" type="button" class="hb" aria-label="Reply language: English. Switch to Arabic" title="Reply language">EN</button><button id="spk" type="button" class="hb" aria-pressed="false" aria-label="Read answers aloud" title="Read answers aloud">🔈</button><button id="cx" type="button" aria-label="Close assistant">×</button></div><div id="log" aria-live="polite"></div><div id="chips2"></div><form id="ask2"><button type="button" id="att" aria-label="Attach a programme or document" title="Attach a programme (Primavera PDF, Excel or CSV)">📎</button><input type="file" id="attIn" accept=".pdf,.xlsx,.xls,.csv,.xlsm" hidden><button type="button" id="mic" aria-label="Speak to the assistant" title="Speak">🎙</button><input id="q2" placeholder="Message the fäm assistant…" autocomplete="off" aria-label="Message the fäm assistant"><button>Send</button></form></div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>window.FAM_LOG_URL=window.OMAR_WS_SCRIPT_URL;window.FAM_LOG_APP="Omar AlShawa Workspace";</script>
+<script src="famlog.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TZ='Asia/Dubai';
+const SCRIPT_URL=(window.OMAR_WS_SCRIPT_URL||'').trim();
+let apps=[],cat='all',q='',editing=null,confirmId=null,loaded=false;
+
+function clock(){
+  const d=new Date();
+  const h=+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:TZ}).format(d);
+  const part=h<12?'Good morning':h<17?'Good afternoon':'Good evening';
+  $('greet').innerHTML=part+', <em>Omar</em>';
+  const day=new Intl.DateTimeFormat('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',timeZone:TZ}).format(d);
+  const t=new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',timeZone:TZ}).format(d);
+  $('when').innerHTML=esc(day)+' &nbsp;<b>'+esc(t)+'</b>&nbsp; Dubai';
+}
+clock();setInterval(clock,30000);
+
+const fmtD=ms=>{
+  if(!ms)return '';
+  const days=Math.floor((Date.now()-ms)/864e5);
+  if(days<1)return 'today';if(days===1)return 'yesterday';if(days<7)return days+' days ago';
+  return new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:TZ}).format(new Date(ms));
+};
+const host=u=>{try{const x=new URL(u);return x.host+(x.pathname.length>1?x.pathname:'')}catch(e){return u}};
+const safe=u=>/^https:\/\//i.test(u||'')?u:'#';
+const isMs=u=>/^https:\/\/([a-z0-9-]+\.)*(sharepoint\.com|onedrive\.live\.com|1drv\.ms)\//i.test(u||'');
+const isFolder=a=>isMs(a.url)||isMs(a.data);
+const FOLDER_SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),1800)};
+
+function cats(){const m=new Map();apps.forEach(a=>m.set(a.cat,(m.get(a.cat)||0)+1));return [...m].sort((a,b)=>a[0].localeCompare(b[0]))}
+
+function card(a){
+  const ini=(a.name||'?').trim().charAt(0).toUpperCase();
+  const conf=confirmId===a.id?`<div class="confirm"><b>Delete this app?</b><button data-act="no" data-id="${esc(a.id)}">Keep</button><button class="del" data-act="yes" data-id="${esc(a.id)}">Delete</button></div>`:'';
+  return `<article class="card">
+    <a class="body" href="${esc(safe(a.url))}" target="_blank" rel="noopener"${isFolder(a)?` data-folder="${esc(a.id)}"`:''}>
+      <span class="ic" aria-hidden="true">${isFolder(a)?FOLDER_SVG:esc(ini)}</span><span class="go" aria-hidden="true">${isFolder(a)?'›':'↗'}</span>
+      <div><h3>${esc(a.name)}</h3>${a.desc?`<p>${esc(a.desc)}</p>`:''}<div class="u">${isFolder(a)?'Document folder · opens here':esc(host(a.url))}</div><div class="d">${a.updated?'Updated '+esc(fmtD(a.updated)):''}</div></div>
+    </a>
+    <footer>
+      <button data-act="pin" data-id="${esc(a.id)}" class="${a.pinned?'on':''}" aria-pressed="${!!a.pinned}">${a.pinned?'★ Pinned':'☆ Pin'}</button>
+      <button data-act="copy" data-id="${esc(a.id)}">Copy link</button><span class="sp"></span>
+      <button data-act="edit" data-id="${esc(a.id)}">Edit</button>
+      <button data-act="ask" data-id="${esc(a.id)}" aria-label="Delete ${esc(a.name)}">Delete</button>
+    </footer>${conf}
+  </article>`;
+}
+function section(title,list,italic){
+  if(!list.length)return '';
+  return `<section class="sec"><header><h2>${italic?'<em>'+esc(title)+'</em>':esc(title)}</h2><hr><span>${list.length} app${list.length>1?'s':''}</span></header><div class="cards">${list.map(card).join('')}</div></section>`;
+}
+
+function render(){
+  const cs=cats();
+  $('sApps').textContent=apps.length;
+  $('sPin').textContent=apps.filter(a=>a.pinned).length;
+  $('sCat').textContent=cs.length;
+  const last=Math.max(0,...apps.map(a=>a.updated||0));
+  $('sLast').textContent=last?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:TZ}).format(new Date(last)):'–';
+  $('cats').innerHTML=cs.map(([c])=>`<option value="${esc(c)}">`).join('');
+  if(cat!=='all'&&!cs.some(([c])=>c===cat))cat='all';
+  $('nav').innerHTML=`<button data-cat="all" aria-current="${cat==='all'}"><span>All apps</span><span>${apps.length}</span></button>`+cs.map(([c,n])=>`<button data-cat="${esc(c)}" aria-current="${cat===c}"><span>${esc(c)}</span><span>${n}</span></button>`).join('');
+  if(!loaded)return;
+  const t=q.trim().toLowerCase();
+  let list=apps.filter(a=>(cat==='all'||a.cat===cat)&&(!t||[a.name,a.cat,a.url,a.desc].join(' ').toLowerCase().includes(t)));
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  let html='';
+  if(!apps.length)html='<div class="state">No apps yet. Use <b>+ Add app</b> to add the first one.</div>';
+  else if(!list.length)html='<div class="state">Nothing matches “'+esc(q)+'”.</div>';
+  else{
+    if(cat==='all'&&!t)html+=section('Quick launch',list.filter(a=>a.pinned),true);
+    const groups=[...new Set(list.map(a=>a.cat))].sort();
+    html+=groups.map(g=>section(g,list.filter(a=>a.cat===g))).join('');
+  }
+  $('list').innerHTML=html;
+  window.FAM_APPS=apps;
+}
+
+function openForm(a){
+  editing=a?a.id:null;
+  $('fTitle').textContent=a?'Edit app':'Add app';
+  $('fName').value=a?.name||'';$('fCat').value=a?.cat||(cat!=='all'?cat:'');
+  $('fUrl').value=a?.url||'';$('fData').value=a?.data||'';$('fDesc').value=a?.desc||'';$('fPin').checked=!!a?.pinned;
+  $('fErr').hidden=true;$('form').hidden=false;$('fName').focus();
+  $('form').scrollIntoView({block:'nearest'});
+}
+function closeForm(){$('form').hidden=true;editing=null}
+
+async function api(body){
+  const r=await fetch(SCRIPT_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(body)});
+  const j=await r.json();if(!j.ok)throw new Error(j.error||'Save failed');return j;
+}
+async function save(a){
+  if(!SCRIPT_URL){toast('Saving is not set up yet');return false}
+  try{await api({action:'save',app:a});return true}
+  catch(e){toast('Could not save – '+(e.message||'try again'));return false}
+}
+
+$('form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const url=$('fUrl').value.trim();
+  if(!/^https:\/\//i.test(url)){$('fErr').textContent='Use a full link starting with https://';$('fErr').hidden=false;return}
+  const data=$('fData').value.trim();if(data&&!/^https:\/\//i.test(data)){$('fErr').textContent='The data link must start with https://';$('fErr').hidden=false;return}
+  const prev=apps.find(x=>x.id===editing);
+  const a={id:editing||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:$('fName').value.trim(),cat:$('fCat').value.trim(),url,data,desc:$('fDesc').value.trim(),pinned:$('fPin').checked,updated:Date.now()};
+  $('fSave').disabled=true;
+  if(await save(a)){if(!prev)apps.push(a);else Object.assign(prev,a);closeForm();render();toast(prev?'Changes saved':'App added');if(!prev){try{const s2=JSON.parse(localStorage.getItem('famSeenApps')||'[]');s2.push(a.id);localStorage.setItem('famSeenApps',JSON.stringify(s2))}catch(e){};dispatchEvent(new CustomEvent('fam:newapps',{detail:[a],bubbles:false}))}}
+  $('fSave').disabled=false;
+});
+$('fCancel').onclick=closeForm;
+$('addBtn').onclick=()=>openForm(null);
+let qLogT;$('q').addEventListener('input',e=>{q=e.target.value;render();clearTimeout(qLogT);if(q.trim().length>1)qLogT=setTimeout(()=>famLog('Apps','Searched apps',q),1500)});
+addEventListener('keydown',e=>{
+  if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}
+  if(e.key==='Escape'&&!$('form').hidden)closeForm();
+});
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.cat;render();famLog('Apps','Category',cat)});
+$('list').addEventListener('click',e=>{const a=e.target.closest('a.body');if(!a)return;if(a.dataset.folder&&window.FAM_FOLDER){e.preventDefault();window.FAM_FOLDER.open(a.dataset.folder);return}const c=a.closest('[data-id]')||a.parentElement;famLog('Apps','Opened app',(a.querySelector('h3,b,strong')||a).textContent,a.href)},true);
+$('list').addEventListener('click',async e=>{
+  const b=e.target.closest('button[data-act]');if(!b)return;
+  const a=apps.find(x=>x.id===b.dataset.id);if(!a)return;
+  const act=b.dataset.act;
+  if(act==='copy'){famLog('Apps','Copied link',a.name);try{await navigator.clipboard.writeText(a.url);toast('Link copied')}catch(err){toast(a.url)}}
+  else if(act==='edit')openForm(a);
+  else if(act==='pin'){const n={...a,pinned:!a.pinned,updated:Date.now()};if(await save(n)){Object.assign(a,n);render();famLog('Apps',n.pinned?'Pinned':'Unpinned',a.name)}}
+  else if(act==='ask'){confirmId=a.id;render()}
+  else if(act==='no'){confirmId=null;render()}
+  else if(act==='yes'){try{await api({action:'delete',id:a.id});apps=apps.filter(x=>x.id!==a.id);confirmId=null;render();toast('App deleted')}catch(err){toast('Could not delete')}}
+});
+
+async function load(){
+  try{
+    const r=await fetch(SCRIPT_URL+'?t='+Date.now());const j=await r.json();
+    if(!j.ok)throw new Error(j.error);
+    apps=j.apps.map(a=>({...a,pinned:a.pinned===true||a.pinned==='TRUE'||a.pinned==='true',updated:+a.updated||0,data:a.data||''}));
+    window.FAM_MS_ON=!!j.ms;window.FAM_PROCORE_ON=!!j.procore;
+    loaded=true;clearTimeout(timer);render();
+    // apps he added since the robot last looked
+    try{const seen=JSON.parse(localStorage.getItem('famSeenApps')||'null');const ids=apps.map(a=>a.id);
+      if(seen){const fresh=apps.filter(a=>!seen.includes(a.id));if(fresh.length)dispatchEvent(new CustomEvent('fam:newapps',{detail:fresh}))}
+      localStorage.setItem('famSeenApps',JSON.stringify(ids))}catch(e){}
+  }catch(e){clearTimeout(timer);if(!loaded)$('list').innerHTML='<div class="state">Could not load the workspace. Refresh to try again.</div>'}
+}
+const timer=setTimeout(()=>{if(!loaded)$('list').innerHTML='<div class="state">Still loading… If this stays, refresh the page.</div>'},15000);
+render();
+famLog('Workspace','Opened',innerWidth+'×'+innerHeight);
+window.FAM_WS={url:SCRIPT_URL,get:async p=>{const r=await fetch(SCRIPT_URL+'?'+new URLSearchParams(p).toString());const j=await r.json();if(!j.ok)throw new Error(j.error||'failed');return j}};
+if(!SCRIPT_URL){clearTimeout(timer);$('list').innerHTML='<div class="state">Saving is not connected yet. Add the Google Apps Script web app link to <b>config.js</b>.</div>'}
+else{load();addEventListener('focus',()=>{if($('form').hidden&&!confirmId)load()})}
+}
+</script>
+
+<script src="folders.js"></script>
+<script src="kb.js"></script>
+<script src="prog.js"></script>
+<script src="workflow.js"></script>
+<script src="ar.js"></script>
+<script>
+{
+/* fäm assistant: talks from its own rules (no paid AI service) and searches Microsoft 365 after Microsoft sign-in */
+const $=id=>document.getElementById(id);
+const bot=$('bot'),chat=$('chat'),hey=$('hey'),log=$('log');
+const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
+const MS_ID=(window.FAM_MS_CLIENT_ID||'').trim(),MS_TENANT=(window.FAM_MS_TENANT||'organizations').trim();
+const SCOPES=['User.Read','Files.Read.All','Sites.Read.All','Mail.Read'];
+let msal=null,account=null,msalLoading=null;
+// ---------- robot, bubble, box: placed beside the robot, wherever it was dragged ----------
+function place(){
+  const r=bot.getBoundingClientRect(),W=innerWidth,H=innerHeight,g=14,cl=(v,a,b)=>Math.max(a,Math.min(v,Math.max(a,b))),mid=r.top+r.height/2;
+  if(!hey.hidden){const w=hey.offsetWidth,n=hey.offsetHeight,fl=r.left-g>=w+4,fr=W-r.right-g>=w+4,t=cl(mid-n/2,8,H-n-8);
+    if(fl||fr){hey.dataset.s=fl?'l':'r';Object.assign(hey.style,{left:(fl?r.left-g-w:r.right+g)+'px',top:t+'px',right:'auto',bottom:'auto'});hey.style.setProperty('--ay',cl(mid-t-7,14,n-28)+'px')}
+    else{hey.dataset.s='n';Object.assign(hey.style,{left:cl(r.left+r.width/2-w/2,8,W-w-8)+'px',top:(H-r.bottom-g>=n?r.bottom+g:r.top-g-n)+'px',right:'auto',bottom:'auto'})}}
+  if(!chat.hidden&&W>=700&&bot.style.left){const w=chat.offsetWidth,n=chat.offsetHeight,L=r.left-g,Q=W-r.right-g;
+    const left=L>=w?r.left-g-w:(Q>=w?r.right+g:cl(r.left+r.width/2-w/2,8,W-w-8));Object.assign(chat.style,{left:left+'px',top:cl(mid-n/2,8,H-n-8)+'px',right:'auto',bottom:'auto'})}
+}
+const showHey=o=>{hey.hidden=!o;if(o)place()};
+const av=()=>chat.querySelector('.av');
+const talk=ms=>{if(calm())return;bot.classList.add('tk');av()?.classList.add('tk');clearTimeout(talk.t);talk.t=setTimeout(()=>{bot.classList.remove('tk');av()?.classList.remove('tk')},ms||1800)};
+const open=o=>{if(chat.hidden===o)famLog('Robot',o?'Opened chat':'Closed chat');chat.hidden=!o;bot.setAttribute('aria-expanded',o);showHey(false);if(o){place();if(!log.children.length)greet();setTimeout(()=>$('q2').focus(),60)}};
+$('cx').onclick=()=>{open(false);bot.focus()};chat.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);bot.focus()}});
+$('hg').onclick=()=>open(true);$('hc2').onclick=()=>{showHey(false);try{sessionStorage.setItem('famHey','1')}catch(e){}};
+try{const p=JSON.parse(localStorage.getItem('famRobot')||'null');if(p)bot.style.cssText=`left:${Math.min(p[0],innerWidth-84)}px;top:${Math.min(p[1],innerHeight-84)}px;right:auto;bottom:auto`}catch(e){}
+{let d=null,mv=false;
+ bot.onpointerdown=e=>{d=[e.clientX,e.clientY,bot.getBoundingClientRect().left,bot.getBoundingClientRect().top];mv=false;bot.setPointerCapture(e.pointerId)};
+ bot.onpointermove=e=>{if(!d)return;const x=e.clientX-d[0],y=e.clientY-d[1];if(!mv&&Math.hypot(x,y)<7)return;mv=true;
+   const L=Math.max(4,Math.min(innerWidth-82,d[2]+x)),T=Math.max(4,Math.min(innerHeight-82,d[3]+y));bot.style.cssText=`left:${L}px;top:${T}px;right:auto;bottom:auto`;place()};
+ bot.onpointerup=()=>{if(!d)return;d=null;if(mv){const r=bot.getBoundingClientRect();try{localStorage.setItem('famRobot',JSON.stringify([r.left,r.top]))}catch(e){}}else open(chat.hidden)};
+ bot.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open(chat.hidden)}};}
+addEventListener('resize',place);
+if(!calm())addEventListener('pointermove',e=>{const r=bot.getBoundingClientRect(),dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2),d=Math.hypot(dx,dy)||1,k=Math.min(1,d/400);bot.querySelector('.eyes').style.transform=`translate(${(dx/d*3.2*k).toFixed(2)}px,${(dy/d*2.4*k).toFixed(2)}px)`},{passive:true});
+let seen=false;try{seen=sessionStorage.getItem('famHey')==='1'}catch(e){}
+if(!seen)setTimeout(()=>{if(chat.hidden){showHey(true);talk(2200);if(innerWidth<700)setTimeout(()=>showHey(false),9000)}},1200);
+// ---------- chat ----------
+const AR=window.FAM_AR,WF=window.FAM_WF,FILES=window.FAM_FILES,ws=p=>window.FAM_WS.get(p);
+let langPref='en',speakOn=false;try{langPref=localStorage.getItem('famLang')||'en';speakOn=localStorage.getItem('famSpeak')==='1'}catch(e){}
+function speak(text){if(!speakOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[•📎🎙🔈]/g,'').slice(0,900));u.lang=AR.isAr(text)?'ar-AE':'en-GB';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+const say=(text,me)=>{const d=document.createElement('div');d.className=me?'me':'ai';d.textContent=text;if(AR&&AR.isAr(text)){d.dir='rtl';d.lang='ar'}log.appendChild(d);log.scrollTop=1e9;if(!me){talk(Math.min(3200,600+text.length*25));speak(text)}return d};
+const typing=()=>{const d=document.createElement('div');d.className='ai';d.innerHTML='<span class="tyd2" aria-label="Typing"><em></em><em></em><em></em></span>';log.appendChild(d);log.scrollTop=1e9;return d};
+const chips=list=>{const c=$('chips2');c.innerHTML='';list.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);c.appendChild(b)})};
+const HOME=['Find a document','Check a programme','Find an email','What can I ask?'];
+const hour=()=>+new Intl.DateTimeFormat('en-GB',{hour:'numeric',hour12:false,timeZone:'Asia/Dubai'}).format(new Date());
+const dubaiDay=()=>new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Dubai'}).format(new Date());
+let lastVisit=0,briefDone=false,newApps=[];try{lastVisit=+localStorage.getItem('famLastVisit')||0;briefDone=localStorage.getItem('famBriefDay')===dubaiDay();localStorage.setItem('famLastVisit',Date.now())}catch(e){}
+function greet(){
+  if(newApps.length){showNewApps();return}
+  if(!briefDone){brief(true);return}
+  const h=hour();
+  if(langPref==='ar'){say(AR.T.greet());chips(['ابحث عن ملف','هل المشروع متأخر؟','اشرح سير العمل','آخر الملفات']);return}
+  say(`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, Omar. How can I help you today?\n\nI can find any document in your folders and give you the link or the file, check a programme for delays, explain a workflow and suggest a faster one, or open your apps.`);chips(HOME)}
+async function brief(auto){
+  briefDone=true;try{localStorage.setItem('famBriefDay',dubaiDay())}catch(e){}
+  const h=hour(),T=typing();let b=null;try{b=await ws({action:'brief',since:lastVisit||Date.now()-3*864e5})}catch(e){}T.remove();
+  const ar=langPref==='ar';
+  const d=new Intl.DateTimeFormat(ar?'ar-AE':'en-GB',{weekday:'long',day:'numeric',month:'long',timeZone:'Asia/Dubai'}).format(new Date());
+  let t=ar?`${h<12?'صباح الخير':'مساء الخير'} يا عمر. ملخص اليوم، ${d}:\n`:`${h<12?'Good morning':h<17?'Good afternoon':'Good evening'}, Omar. Here is your brief for ${d}:\n`;
+  const lines=[];
+  if(b&&b.files&&b.files.length)lines.push(ar?`• ${b.files.length} ملف جديد أو معدّل في مجلداتك منذ زيارتك الأخيرة`:`• ${b.files.length} new or updated file${b.files.length>1?'s':''} in your folders since your last visit`);
+  else if(b&&b.ms)lines.push(ar?'• لا توجد ملفات جديدة في مجلداتك منذ زيارتك الأخيرة':'• No new files in your folders since your last visit');
+  if(b&&b.newApps&&b.newApps.length)lines.push((ar?'• تطبيقات جديدة: ':'• New on your page: ')+b.newApps.slice(0,4).join(', '));
+  if(b&&b.prog)lines.push(ar?`• آخر فحص للبرنامج: ${b.prog.name}، ${b.prog.result}`:`• Last programme check: ${b.prog.name}: ${b.prog.result}`);
+  const pins=(window.FAM_APPS||[]).filter(a=>a.pinned).map(a=>a.name);if(pins.length)lines.push((ar?'• تطبيقاتك المثبتة: ':'• Your quick launch: ')+pins.slice(0,4).join(', '));
+  if(!lines.length)lines.push(ar?'• كل شيء هادئ اليوم.':'• All quiet so far today.');
+  const m=say(t+lines.join('\n')+(ar?'\n\nكيف أقدر أساعدك؟':'\n\nHow can I help you today?'));
+  if(b&&b.files&&b.files.length)m.appendChild(cards(b.files.slice(0,4).map(fileItem)));
+  famLog('Robot','Morning brief',auto?'automatic':'asked',lines.length+' items');
+  chips(ar?['ابحث عن ملف','هل المشروع متأخر؟','آخر الملفات']:['Recent documents','Check a programme','Explain a workflow','What can I ask?']);
+}
+// ---------- new apps: notice them, offer to look inside ----------
+function showNewApps(){const list=newApps;newApps=[];
+  say(list.length===1?`I see you added ${list[0].name}. Want me to look inside and tell you what's there?`:`I see ${list.length} new apps on your page: ${list.map(a=>a.name).join(', ')}. Want me to look inside?`);
+  chips(list.slice(0,3).map(a=>'Look inside '+a.name).concat(['Not now']))}
+addEventListener('fam:newapps',e=>{newApps=e.detail||[];famLog('Robot','Noticed new app',newApps.map(a=>a.name).join(', '));
+  if(chat.hidden){hey.querySelector('#hg b').textContent='New app, Omar:';hey.querySelector('#hg span').textContent=`I see you added ${newApps[0].name}. Want me to look inside?`;showHey(true);talk(2200)}
+  else showNewApps()});
+window.FAM_ASK=q=>{open(true);setTimeout(()=>send(q),log.children.length?0:900)};
+const pick=a=>a[Math.floor(Math.random()*a.length)];
+const STOP=/\b(please|pls|can|could|would|you|u|me|i|my|the|a|an|for|to|of|find|search|look|looking|get|send|give|show|share|need|want|where|is|are|was|latest|last|recent|newest|file|files|document|documents|doc|docs|copy|version|that|this|it|on|in|from|about|with|and|of|kindly|hey|hi|fäm|fam assistant)\b/g;
+const clean=t=>t.replace(/[?!.,"'“”]/g,' ').replace(STOP,' ').replace(/\s+/g,' ').trim();
+const ftype=t=>/\bpdf\b/.test(t)?'pdf':/\b(word|docx?)\b/.test(t)?'docx':/\b(excel|xlsx?|sheet|spreadsheet)\b/.test(t)?'xlsx':/\b(powerpoint|pptx?|presentation|deck|slides)\b/.test(t)?'pptx':/\b(dwg|cad|autocad)\b/.test(t)?'dwg':'';
+const DOCW=/\b(document|file|pdf|drawing|dwg|contract|agreement|report|transmittal|letter|invoice|quotation|quote|proposal|brochure|boq|schedule|approval|noc|permit|submittal|minutes|mom|presentation|deck|sheet|excel|word|plan|layout|render|photo|photos|certificate|warranty|handover|o&m|manual|spec|specification|tender|lpo|po|rfi|ncr|mir|maf|sir|cv|form|policy|register|log)\b/;
+const FINDW=/\b(find|search|look for|send me|give me|get me|share|need|where is|where's|show me|pull|bring|download|open the)\b/;
+function intent(t){
+  if(/^\s*(hi|hello|hey|hii+|salam|salaam|assalam\w*|marhaba|good (morning|afternoon|evening)|morning)\b[\s\S]{0,18}$/.test(t))return 'greet';
+  if(/how are (you|u)|how('s| is) it going|how do you do|what'?s up\b/.test(t))return 'how';
+  if(/^\s*(thanks?|thank you|thx|ty|great|perfect|ok(ay)?|cool|nice|good job|well done|appreciated?)\b[\s\S]{0,20}$/.test(t))return 'thanks';
+  if(/^\s*(bye|goodbye|see you|good night|later)\b/.test(t))return 'bye';
+  if(/what can you do|who are you|what are you|help me$|^help$|how (do|does) (this|it|you) work|your name/.test(t))return 'who';
+  if(/what (time|day|date)|today'?s date|what is today/.test(t))return 'time';
+  if(/sign ?out|log ?out/.test(t))return 'signout';
+  if(/^(open|launch|go to|take me to)\b/.test(t)&&!DOCW.test(t))return 'app';
+  if(/\b(e-?mail|mail|outlook|inbox)\b/.test(t))return 'email';
+  if(DOCW.test(t)||FINDW.test(t))return 'doc';
+  return 'unknown';
+}
+let lastProg=null,lastProgName='';
+const PROGW=/\b(delay\w*|behind|on schedule|ahead of schedule|on track|programme|program of works?|schedule|look ?ahead|late)\b/;
+const SEARCHV=/^(please |can you |could you |kindly )?(find|send|get|give|show|share|pull|bring|download|search|look for|where is|where'?s|i need|need)\b|\b(send me|give me|get me|find me|show me|pull up)\b/;
+const KEEPKB=['Using the app','About me','Small talk','Handy','Your apps'];
+const LOOKW=/^(look inside|what'?s (inside|in)|what is (inside|in)|check inside|peek (into|inside)|open and check|show me inside|go inside|what does .+ (have|contain|show))\b/;
+const RECENTW=/\b(recent (documents?|files?)|what did i open|last (document|file|thing) i opened|open (that|it) again|the (last|previous) (document|file)|my recent)\b/;
+const BRIEFW=/\b(morning brief|my brief|daily brief|what'?s new( today)?|any updates?|today'?s summary|summary of today)\b/;
+const PROCW=/\b(rfis?|submittals?)\b/;
+async function send(q){
+  q=(q||'').trim();if(!q)return;say(q,true);famLog('Robot','Asked',q);$('chips2').innerHTML='';const t=q.toLowerCase();
+  if(AR&&AR.isAr(q)){await arabic(q);return}
+  if(t==='not now'){say('Okay. Ask me any time.');chips(HOME);return}
+  if(t==='find a document'){say('Of course. Which document do you need? Tell me the name, the project or a few words from it, for example "Villa 202 handover pack" or "marketing brochure PDF".');return}
+  if(t==='find an email'){say('Sure. Who was it from, or what was it about? For example "email from Talal about VL-71".');return}
+  if(t==='check a programme'){say('Send me the programme with the 📎 button (the Primavera PDF, or Excel), or tell me which project, like "is the Villa 202 programme delayed?"');return}
+  if(t==='explain a workflow'){say('Which one? I know these:\n• '+WF.list().join('\n• ')+'\n\nOr describe your own, step by step with days, for example:\n"Contractor submits to MIMAR 7 days, then Dewan 5 days, then Omar Itani 2 days, then Mr. Talal 10 days"\nand I will find the bottleneck and suggest a faster workflow.');chips(['Keturah approval workflow','Proper submittal workflow','Improve the RFI workflow']);return}
+  if(t==='what can i ask?'){const ex=(window.FAM_KB?window.FAM_KB.examples():[]).sort(()=>Math.random()-.5).slice(0,6);say('You can ask me almost anything about your work. A few ideas:\n• '+ex.join('\n• ')+'\n• is the Villa 202 programme delayed?\n• explain the RFI workflow\n• improve this workflow: contractor → consultant 10 days → client 7 days\n• look inside Keturah KPI Dashboard\n• my recent documents\n• 5000 sqft to sqm\nYou can also speak to me with 🎙, or write in Arabic.');chips(HOME);return}
+  if(/^(reply|speak|answer|talk) (in|to me in) arabic|^arabic$/.test(t)){setLang('ar');say(AR.T.greet());return}
+  if(/^(reply|speak|answer|talk) (in|to me in) english|^english$/.test(t)){setLang('en');say('Sure, English it is.');return}
+  const T=typing();await new Promise(r=>setTimeout(r,calm()?0:420));T.remove();
+  if(/^(sign ?out|log ?out)\b/.test(t)){await signOut();return}
+  const KB=window.FAM_KB,r=KB?KB.answer(q,{apps:window.FAM_APPS||[]}):null;
+  if(r&&r.id==='calc'){say(r.text);return}
+  // follow-up questions about the programme he just sent
+  const fu=lastProg&&window.FAM_PROG.followUp(q,lastProg);if(fu&&!SEARCHV.test(t)){say(fu);return}
+  // look inside an app
+  const lk=t.match(/^(?:look inside|what'?s (?:inside|in)|what is (?:inside|in)|check inside|peek (?:into|inside)|show me inside|go inside|open and check)\s+(?:the\s+|my\s+)?(.+?)\??$/);
+  if(lk){const app=findApp(lk[1]);if(app){await peek(app);return}}
+  if(BRIEFW.test(t)){await brief(false);return}
+  if(RECENTW.test(t)){await recent(/again|that|it\b|last|previous/.test(t)&&!/documents|files/.test(t));return}
+  // workflows
+  const wd=WF.detect(q);
+  if(wd){workflow(q,wd);return}
+  // Procore lists
+  if(PROCW.test(t)&&/\b(open|pending|list|show|outstanding|overdue|latest|my|how many|status)\b/.test(t)&&!/^(what is|what are|explain|define)/.test(t)){await procore(t);return}
+  // words that name a document the matched question does not cover: search for it
+  const DOCWORDS=(t.match(DOCW)||[]);const docExtra=DOCWORDS.length&&r&&!(r.q||'').includes(DOCWORDS[0]);
+  const isProg=PROGW.test(t)&&!(r&&r.score>=1.1&&/Terms|Programme/.test(r.cat||'')&&/^(what|whats|what's|explain|meaning|define)\b/.test(t));
+  if(isProg&&!/^(how do you|what counts|which programme files|can you read)/.test(t)){await checkProgramme(q,t);return}
+  if(r&&r.score>=0.6&&/^(can|could|do|does|are|is it possible|how do|how does|what does|which)\b/.test(t)&&!SEARCHV.test(t)&&!/\b(find|send|get)\b/.test(t)){reply(r);return}
+  if(r&&r.score>=0.75&&!(SEARCHV.test(t)&&!KEEPKB.includes(r.cat))&&!docExtra){reply(r);return}
+  if(/^(open|launch|go to|take me to)\b/.test(t)){const name=t.replace(/^(open|launch|go to|take me to)\s+(the\s+|my\s+)?/,'').trim();const hit=findApp(name);
+    if(hit){if(isFolderApp(hit)){say(`Opening the ${hit.name} folder.`);window.FAM_FOLDER.open(hit.id);return}const d=say(`Here is ${hit.name}.`);d.appendChild(cards([{title:hit.name,detail:hit.cat,url:hit.url}]));return}
+    if(!DOCW.test(t)){say(`I couldn't find an app called "${name}" on your page. You can add it with + Add app.`);return}}
+  if(/\b(e-?mails?|mail|outlook|inbox)\b/.test(t)&&(SEARCHV.test(t)||/\bfrom\b|\babout\b/.test(t))){await searchMail(q,t);return}
+  if(SEARCHV.test(t)||DOCW.test(t)){await searchFiles(q,t);return}
+  if(r&&r.score>=0.45){reply(r);return}
+  if(clean(t).split(' ').filter(Boolean).length>=2){await searchFiles(q,t,true);return}
+  famLog('Robot','Not understood',q);
+  say("I'm not sure I understood that, Omar. I can find a document, check a programme for delays, explain or improve a workflow, look inside your apps, or answer questions about the work. What do you need?");chips(HOME);
+}
+function reply(r){famLog('Robot','Answered',r.q||r.id,r.cat+' · '+r.id);const d=say(r.text);if(r.app)d.appendChild(cards([{title:r.app.name,detail:r.app.cat,url:r.app.url}]))}
+const isFolderApp=a=>/^https:\/\/([a-z0-9-]+\.)*(sharepoint\.com|onedrive\.live\.com|1drv\.ms)\//i.test(a.url||'')||/^https:\/\/([a-z0-9-]+\.)*(sharepoint\.com|onedrive\.live\.com|1drv\.ms)\//i.test(a.data||'');
+function findApp(name){const n=String(name).toLowerCase().replace(/\b(app|folder|the|my|page)\b/g,' ').replace(/\s+/g,' ').trim();if(!n)return null;const list=window.FAM_APPS||[];
+  return list.find(a=>a.name.toLowerCase()===n)||list.find(a=>a.name.toLowerCase().includes(n))||list.find(a=>n.includes(a.name.toLowerCase()))||list.find(a=>n.split(' ').filter(w=>w.length>3).every(w=>a.name.toLowerCase().includes(w)))||null}
+const fileItem=f=>({title:f.name,detail:[f.where,day(f.modified),f.size?FILES.size(f.size):''].filter(Boolean).join(' · '),file:f});
+// ---------- look inside an app ----------
+async function peek(app){
+  const T=typing();let j=null,err='';try{j=await ws({action:'peek',app:app.id})}catch(e){err=e.message}T.remove();
+  famLog('Robot','Looked inside',app.name,j?j.kind:'failed: '+err);
+  if(!j){say(/not connected/i.test(err)?`${app.name} is a document folder, but the folders are not connected yet. Grace connects them once from the back end, then I can see everything inside.`:`I couldn't look inside ${app.name} just now (${err}). I can still open it for you.`);const d=log.lastChild;d.appendChild(cards([{title:app.name,detail:app.cat,url:app.url}]));return}
+  if(j.kind==='folder'){const fo=j.items.filter(x=>x.folder),fi=j.items.filter(x=>!x.folder).sort((a,b)=>String(b.modified).localeCompare(String(a.modified)));
+    const d=say(`${app.name} has ${fo.length} folder${fo.length===1?'':'s'} and ${fi.length} file${fi.length===1?'':'s'}.`+(fo.length?`\nFolders: ${fo.slice(0,8).map(x=>x.name).join(', ')}${fo.length>8?'…':''}`:'')+(fi.length?`\nThe newest file is ${fi[0].name}, from ${day(fi[0].modified)}.`:''));
+    const b=document.createElement('button');b.type='button';b.className='msbtn';b.style.marginTop='10px';b.textContent='Open the folder';b.onclick=()=>window.FAM_FOLDER.open(app.id);d.appendChild(document.createElement('br'));d.appendChild(b);
+    if(fi.length)d.appendChild(cards(fi.slice(0,3).map(fileItem)));
+    chips([`Find a file in ${app.name}`,'Recent documents']);return}
+  if(j.kind==='sheet'){say(`${app.name} is a Google Sheet ("${j.title}") with ${j.tabs.length} tab${j.tabs.length>1?'s':''}:\n`+j.tabs.map(x=>`• ${x.name}: ${x.rows} rows${x.head&&x.head.filter(Boolean).length?' (columns: '+x.head.filter(Boolean).slice(0,6).join(', ')+')':''}`).join('\n'));return}
+  if(j.kind==='json'){let k='';try{const o=JSON.parse(j.data);k=Array.isArray(o)?`${o.length} records`:Object.keys(o).slice(0,10).join(', ')}catch(e){k='data I could not read'}say(`${app.name}'s data has: ${k}.`);return}
+  if(j.login||j.code>=400){const d=say(`${app.name} opens a sign-in page, so I can't see inside it without your account. ${app.desc?'It holds: '+app.desc+' ':''}I can open it for you.`);d.appendChild(cards([{title:app.name,detail:app.cat,url:app.url}]));
+    if(/procore/i.test(app.name+app.url))say(window.FAM_PROCORE_ON?'Procore is connected, so ask me "open RFIs" or "pending submittals".':'Once Procore is connected, I can list its RFIs and submittals here.');return}
+  const d=say(`${app.name}${j.title&&j.title!==app.name?' ("'+j.title+'")':''} shows:\n`+(j.heads.length?j.heads.slice(0,12).map(h=>'• '+h).join('\n'):j.text.slice(0,400))+(j.tables?`\nIt has ${j.tables} table${j.tables>1?'s':''}.`:''));
+  d.appendChild(cards([{title:app.name,detail:app.cat,url:app.url}]));}
+// ---------- recent documents (synced across his devices through the log) ----------
+async function recent(openLast,ar){const T=typing();let j=null;try{j=await ws({action:'recent'})}catch(e){}T.remove();
+  const items=(j&&j.items||[]).map(x=>{const [drive,id]=String(x.ref||'').split('|');return {name:x.name,drive,id,modified:x.when,where:'opened '+x.when.slice(0,16)}}).filter(x=>x.drive&&x.id);
+  if(!items.length){say(ar?AR.T.recentNone():'You haven\'t opened any documents from the workspace yet.');return}
+  if(openLast){const d=say(`The last document you opened was ${items[0].name}.`);d.appendChild(cards([{title:items[0].name,detail:items[0].where,file:items[0]}]));return}
+  const d=say(ar?AR.T.recent():'Your recent documents:');d.appendChild(cards(items.slice(0,6).map(f=>({title:f.name,detail:f.where,file:f}))))}
+// ---------- workflows ----------
+function flowView(a){const w=document.createElement('div');w.className='flow';
+  const lane=(steps,cap,showPar)=>{const l=document.createElement('div');l.className='lbl';l.textContent=cap;w.appendChild(l);
+    const groups=[];steps.forEach((s,i)=>{if(showPar&&s.parallel!=null){const g=groups.find(g=>g.k===s.parallel);if(g){g.s.push(s);return}}groups.push({k:i,s:[s]})});
+    groups.forEach((g,gi)=>{if(gi){const ar=document.createElement('div');ar.className='ar';ar.textContent='↓';w.appendChild(ar)}const ln=document.createElement('div');ln.className='lane';
+      g.s.forEach(s=>{const b=document.createElement('div');b.className='st'+(a.slow&&s.who===a.slow.who&&!showPar?' slow':'');const h=document.createElement('b');h.textContent=s.who;b.appendChild(h);
+        if(s.what){b.appendChild(document.createTextNode(s.what))}if(s.days!=null){const i=document.createElement('i');i.textContent=' · '+(s.was?'':'')+s.days+' d';if(s.was){const x=document.createElement('s');x.textContent=' '+s.was+' d';b.appendChild(x)}b.appendChild(i)}ln.appendChild(b)});w.appendChild(ln)})};
+  lane(a.steps,'Now',false);if(a.known&&a.newTotal<a.total){lane(a.better,'Suggested',true);const t=document.createElement('div');t.className='tot';t.textContent=`${a.total} days → about ${a.newTotal} days`;w.appendChild(t)}
+  return w}
+function workflow(q,wd,ar){
+  if(wd.kind==='analyse'){const a=WF.analyseText(q);if(!a){say(ar?AR.T.workflowAsk():'Describe it step by step, like "Contractor submits to MIMAR 7 days, then Dewan 5 days, then Mr. Talal 10 days".');return}
+    famLog('Robot','Workflow analysed',q.slice(0,200),`${a.steps.length} steps · ${a.total} → ${a.newTotal} days`);const d=say(ar?AR.wfReport(a):WF.report(a));d.appendChild(flowView(a));return}
+  if(wd.kind==='explain'&&wd.key){const x=WF.explain(wd.key);famLog('Robot','Workflow explained',x.name);const d=say((ar?AR.T.english()+'\n':'')+x.text);d.appendChild(flowView({steps:x.steps,better:[],known:0,total:x.total,newTotal:x.total}));chips(['Proper '+x.name.split(' (')[0].toLowerCase()+' workflow','Improve the '+x.name.split(' (')[0].toLowerCase()+' workflow']);return}
+  if(wd.kind==='improve'&&wd.key){const a=WF.improveKnown(wd.key),x=WF.explain(wd.key);famLog('Robot','Workflow improved',x.name,`${a.total} → ${a.newTotal} days`);const d=say(ar?AR.wfReport(a):WF.report(a,'The '+x.name.toLowerCase()+' workflow'));d.appendChild(flowView(a));return}
+  if(wd.kind==='proper'&&wd.key){const x=WF.proper(wd.key);famLog('Robot','Proper workflow',x.name);const d=say((ar?AR.T.english()+'\n':'')+x.text);d.appendChild(flowView({steps:x.steps,better:[],known:0,total:x.total,newTotal:x.total}));chips(['Improve the '+x.name.split(' (')[0].toLowerCase()+' workflow']);return}
+  if(wd.kind==='list'){say('These are the workflows I know:\n• '+WF.list().join('\n• ')+'\n\nAsk me to explain any of them, or describe your own and I will suggest a better one.');return}
+  say(ar?AR.T.workflowAsk():'Tell me the workflow step by step, with who does what and how many days each step takes, for example:\n"Contractor submits to MIMAR 7 days, then Dewan 5 days, then Omar Itani 2 days, then Mr. Talal 10 days, if rejected back to contractor"\n\nI will draw it, find the bottleneck and suggest a faster version. Or ask about a known one: '+WF.list().slice(0,6).join(', ')+'.')}
+// ---------- Procore ----------
+async function procore(t){const what=/submittal/.test(t)?'submittals':'rfis';const proj=(t.match(/\b(?:for|on|in)\s+([a-z0-9 ]+?)(?:\s+project)?$/)||[])[1]||'';
+  const T=typing();let j=null,err='';try{j=await ws({action:'procore',what,project:proj})}catch(e){err=e.message}T.remove();famLog('Robot','Procore '+what,proj,j&&j.connected?(j.items||[]).length+' items':'not connected');
+  if(!j||!j.connected){const d=say(`Procore isn't connected to me yet, so I can't list the ${what==='rfis'?'RFIs':'submittals'} here. Once fäm's Procore account owner approves the connection, I'll show them with their status and due dates. For now I can open Procore for you.`);const pc=findApp('procore');if(pc)d.appendChild(cards([{title:pc.name,detail:pc.cat,url:pc.url}]));return}
+  const open=j.items.filter(x=>!/closed|approved|answered/i.test(x.status));
+  const d=say(`${j.project.name}: ${j.items.length} ${what==='rfis'?'RFIs':'submittals'}, ${open.length} still open.`+(open.length?'\n'+open.slice(0,8).map(x=>`• ${x.number?'#'+x.number+' ':''}${x.title}${x.status?' ('+x.status+')':''}${x.due?' · due '+x.due:''}`).join('\n'):''));
+  d.appendChild(cards([{title:'Open in Procore',detail:j.project.name,url:`https://app.procore.com/${j.project.id}/project/${what==='rfis'?'rfi':'submittal_logs'}`}]))}
+// ---------- Arabic ----------
+function setLang(l){langPref=l;try{localStorage.setItem('famLang',l)}catch(e){}const b=$('lang');b.textContent=l==='ar'?'ع':'EN';b.setAttribute('aria-label',l==='ar'?'Reply language: Arabic. Switch to English':'Reply language: English. Switch to Arabic');famLog('Robot','Language',l)}
+async function arabic(q){
+  const it=AR.intent(q),T=typing();await new Promise(r=>setTimeout(r,calm()?0:380));T.remove();
+  const x=q.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
+  if(/ثم|←|->|→/.test(x)&&/(يوم|ايام|أيام|اسبوع|أسبوع)/.test(x)){const en=x.replace(/أيام|ايام|يوماً|يوما|يوم/g,' days').replace(/أسابيع|اسابيع|أسبوع|اسبوع/g,' weeks').replace(/\s*ثم\s*/g,' then ').replace(/(يقدم|يرسل|يحول)\s*(إلى|الى|ل)\s*/g,' submits to ').replace(/،/g,',');workflow(en,{kind:'analyse'},true);return}
+  if(it==='workflow'){const en=AR.toEnglish(q)+' '+(/تقديم|تقديمات/.test(q)?'submittal':/طلب معلومات/.test(q)?'rfi':/أمر تغيير|امر تغيير|تغييرات/.test(q)?'variation':/دفع/.test(q)?'ipc':/مشتريات/.test(q)?'procurement':/تسليم/.test(q)?'handover':/كيتور/.test(q)?'keturah':'');
+    const key=WF.find(en);if(key){workflow(q,{kind:/الصحيح|الصحيحه|المثالي|السليم|الأمثل|الامثل/.test(q)?'proper':/أفضل|افضل|تحسين|أسرع|اسرع/.test(q)?'improve':'explain',key},true);return}say(AR.T.workflowAsk());return}
+  if(it==='prog'){if(lastProg){say(AR.progSummary(lastProg,lastProgName));return}say(AR.T.prog());return}
+  if(it==='recent'){await recent(false,true);return}
+  if(it==='app'){const en=AR.toEnglish(q)+' '+q.replace(/^(افتح|شغل|روح الى|اذهب الى)\s*/,'');const hit=findApp(en)||(window.FAM_APPS||[]).find(a=>en.toLowerCase().split(' ').some(w=>w.length>3&&a.name.toLowerCase().includes(w)));
+    if(hit){if(isFolderApp(hit)){window.FAM_FOLDER.open(hit.id);say(`أفتح لك مجلد ${hit.name}.`);return}const d=say(`تفضل، ${hit.name}:`);d.appendChild(cards([{title:hit.name,detail:hit.cat,url:hit.url}]));return}say(AR.T.app());return}
+  if(it==='doc'){const words=AR.toEnglish(q);if(!words){say('ما اسم الملف أو المشروع؟ اكتب كلمة أو كلمتين منه.');return}await searchFiles(words,words.toLowerCase(),false,true);return}
+  if(it==='email'){say(AR.T.email());return}
+  if(AR.T[it]){say(AR.T[it]());return}
+  famLog('Robot','Not understood',q);say(AR.T.unknown());
+}
+// ---------- programme of works: is it delayed? ----------
+let xlsxLoading=null;
+const loadXlsx=()=>window.XLSX?Promise.resolve():xlsxLoading||(xlsxLoading=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('The Excel reader could not load'));document.head.appendChild(sc)}));
+const todayUtc=()=>{const [d,m,y]=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Dubai',day:'2-digit',month:'2-digit',year:'numeric'}).format(new Date()).split('/');return Date.UTC(+y,+m-1,+d)};
+let pdfLoading=null;
+const PDFJS='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const loadPdf=()=>window.pdfjsLib?Promise.resolve():pdfLoading||(pdfLoading=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';sc.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok()};sc.onerror=()=>no(new Error('The PDF reader could not load'));document.head.appendChild(sc)}));
+const progResult=r=>!r||!r.ok?'could not read':(r.late.length||r.projDelay?'DELAYED':'on schedule')+` · ${r.late.length}/${r.total} late · finish ${r.projDelay?r.projDelay+' days late':'on time'} · ${Math.round(r.actual)}% done vs ${Math.round(r.planned)}% planned`;
+async function analysePdf(buf,name){
+  await loadPdf();const doc=await window.pdfjsLib.getDocument({data:new Uint8Array(buf)}).promise;const pages=[];
+  for(let i=1;i<=Math.min(doc.numPages,60);i++){const tc=await(await doc.getPage(i)).getTextContent();pages.push(tc.items.map(t=>({str:t.str,x:t.transform[4],y:t.transform[5],w:t.width})))}
+  if(!pages.some(p=>p.length>20)){lastProg=null;say(`${name} looks like a scanned image, so there is no text in it for me to read. Please send the PDF printed straight from Primavera (Print to PDF), or the Excel export.`);chips(HOME);return null}
+  const rows=window.FAM_PROG.fromPdf(pages),dd=window.FAM_PROG.pdfDataDate(pages);if(dd)rows.unshift(['Data Date',dd]);
+  const res=window.FAM_PROG.analyse(rows,todayUtc());lastProg=res.ok?res:null;lastProgName=name;famLog('Robot','Programme checked',name,progResult(res));
+  const d=say(window.FAM_PROG.summary(res.ok?res:{ok:false,why:`I opened ${name} but could not find the activity table in it. It works with a Primavera layout that shows Activity ID, Activity Name, Start, Finish and, ideally, BL Project Finish, % Complete and Total Float. Please print with those columns, or send the Excel export.`},name));
+  if(lastProg&&lastProg.late.length)chips(['Which activities are delayed?','When will it finish?','What is the progress?']);else chips(HOME);return d}
+async function analyseBuffer(buf,name){
+  if(/\.pdf$/i.test(name))return analysePdf(buf,name);
+  await loadXlsx();const wb=window.XLSX.read(buf,{type:'array'});let best=null;
+  for(const sn of wb.SheetNames){const rows=window.XLSX.utils.sheet_to_json(wb.Sheets[sn],{header:1,raw:true,defval:''});const res=window.FAM_PROG.analyse(rows,todayUtc());if(res.ok&&(!best||res.total>best.total))best=res;if(!best&&!res.ok)best=best||res}
+  lastProg=best&&best.ok?best:null;lastProgName=name;famLog('Robot','Programme checked',name,progResult(best));
+  const d=say(window.FAM_PROG.summary(best||{ok:false,why:'I could not read that file.'},name));
+  if(lastProg&&lastProg.late.length)chips(['Which activities are delayed?','When will it finish?','What is the progress?']);else chips(HOME);return d}
+$('att').onclick=()=>$('attIn').click();
+$('attIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;famLog('Robot','Attached file',f.name,Math.round(f.size/1024)+' KB');say('📎 '+f.name,true);const T=typing();
+  try{if(!/\.(pdf|xlsx|xls|xlsm|csv)$/i.test(f.name)){T.remove();say('I can check programmes sent as a Primavera PDF, Excel or CSV. Please send it in one of those.');return}
+    const buf=await f.arrayBuffer();T.remove();await analyseBuffer(buf,f.name)}catch(err){T.remove();say("I couldn't read that file. Please check it is a Primavera PDF, Excel or CSV programme and try again.")}};
+async function checkProgramme(q,t){
+  if(lastProg&&!/\b(villa|keturah|project|\d{3})\b/.test(t)){say(window.FAM_PROG.summary(lastProg,lastProgName));return}
+  const words=clean(t.replace(PROGW,' ').replace(/\b(is|are|we|the|it|on|of|for|delayed|behind)\b/g,' '));const T=typing();let j=null;
+  try{j=await ws({action:'search',q:('programme '+words).trim()})}catch(e){}
+  let hits=(j&&j.items||[]).filter(x=>/\.(pdf|xlsx|xls|xlsm|csv)$/i.test(x.name)&&/program|schedule|baseline|look.?ahead/i.test(x.name));
+  if(!hits.length&&j){try{const k=await ws({action:'search',q:('schedule '+words).trim()});hits=k.items.filter(x=>/\.(pdf|xlsx|xls|xlsm|csv)$/i.test(x.name))}catch(e){}}
+  if(!hits.length){T.remove();say(`I couldn't find a programme${words?' for "'+words+'"':''} in your folders. Send it to me with the 📎 button (the Primavera PDF, or Excel), or tell me the file name.`);return}
+  const f=hits[0];
+  try{const buf=await FILES.bytes(f);T.remove();const d=await analyseBuffer(buf,f.name);if(d)d.appendChild(cards([fileItem(f)]))}
+  catch(e){T.remove();say(`I found ${f.name} but couldn't read it (${e.message}). You can send it to me with the 📎 button.`)}}
+$('ask2').addEventListener('submit',e=>{e.preventDefault();const v=$('q2').value;$('q2').value='';send(v)});
+setLang(langPref);$('lang').onclick=()=>setLang(langPref==='ar'?'en':'ar');
+const spkB=$('spk');const spkSet=v=>{speakOn=v;spkB.setAttribute('aria-pressed',v);spkB.textContent=v?'🔊':'🔈';try{localStorage.setItem('famSpeak',v?'1':'0')}catch(e){}if(!v&&window.speechSynthesis)speechSynthesis.cancel()};
+spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read aloud on':'Read aloud off')};
+{const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('mic');
+ if(!SR)mic.hidden=true;else{let rec=null;
+  mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang=langPref==='ar'?'ar-AE':'en-GB';rec.interimResults=true;rec.maxAlternatives=1;
+   mic.classList.add('on');mic.setAttribute('aria-label','Listening… tap to stop');let final='';
+   rec.onresult=e=>{let txt='';for(const r of e.results){txt+=r[0].transcript;if(r.isFinal)final=txt}$('q2').value=txt};
+   rec.onerror=e=>{if(e.error==='not-allowed')say('To speak to me, allow the microphone for this page in your browser settings.')};
+   rec.onend=()=>{mic.classList.remove('on');mic.setAttribute('aria-label','Speak to the assistant');rec=null;const v=$('q2').value.trim();if(v){famLog('Robot','Spoke',v);$('q2').value='';send(v)}};
+   rec.start()}}}
+// ---------- result cards ----------
+const esc=x=>String(x??'');
+function cards(items){const w=document.createElement('div');w.className='fc';w.addEventListener('click',e=>{const a=e.target.closest('a');if(a)famLog('Robot','Opened from chat',a.closest('.fc > *')?.querySelector('b,strong,h4')?.textContent||a.textContent,a.href)});
+  items.forEach(it=>{const f=document.createElement('div');f.className='fi';const b=document.createElement('b');b.textContent=esc(it.title);f.appendChild(b);
+    if(it.detail){const sp=document.createElement('span');sp.textContent=it.detail;f.appendChild(sp)}
+    const fa=document.createElement('div');fa.className='fa';
+    if(it.file){f.appendChild(FILES.actions(it.file));w.appendChild(f);return}
+    if(/^https:\/\//i.test(it.url||'')){const a=document.createElement('a');a.href=it.url;a.target='_blank';a.rel='noopener';a.className='pri';a.textContent=it.openLabel||'Open';fa.appendChild(a)}
+    if(it.dl){const d=document.createElement('button');d.type='button';d.textContent='Download';d.onclick=()=>download(it.dl,it.title,d);fa.appendChild(d)}
+    if(it.pdf){const d=document.createElement('button');d.type='button';d.textContent='PDF';d.onclick=()=>download(it.dl+'?format=pdf',it.title.replace(/\.\w+$/,'')+'.pdf',d);fa.appendChild(d)}
+    if(fa.children.length)f.appendChild(fa);w.appendChild(f)});return w}
+// ---------- Microsoft sign-in and Microsoft Graph search ----------
+function loadMsal(){if(window.msal)return Promise.resolve();return msalLoading||(msalLoading=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdn.jsdelivr.net/npm/@azure/msal-browser@3.28.1/lib/msal-browser.min.js';sc.onload=ok;sc.onerror=()=>no(new Error('Microsoft sign-in could not load'));document.head.appendChild(sc)}))}
+async function initMsal(){if(!MS_ID)return null;if(msal)return msal;await loadMsal();
+  msal=new window.msal.PublicClientApplication({auth:{clientId:MS_ID,authority:'https://login.microsoftonline.com/'+MS_TENANT,redirectUri:location.origin+location.pathname},cache:{cacheLocation:'localStorage'}});
+  await msal.initialize();const r=await msal.handleRedirectPromise().catch(()=>null);account=(r&&r.account)||msal.getAllAccounts()[0]||null;return msal}
+async function token(){const m=await initMsal();if(!m||!account)return null;
+  try{return (await m.acquireTokenSilent({scopes:SCOPES,account})).accessToken}catch(e){return null}}
+function signInCard(after){const d=say(MS_ID?'To search your files and emails, please sign in once with your fäm Microsoft account. After that I remember you on this device.':'Document search will switch on as soon as Microsoft sign-in is set up for this app. Until then I can open your apps and chat.');
+  if(MS_ID){const b=document.createElement('button');b.type='button';b.className='msbtn';b.style.marginTop='10px';b.textContent='Sign in with Microsoft';
+    b.onclick=async()=>{try{sessionStorage.setItem('famPending',after||'')}catch(e){};const m=await initMsal();famLog('Microsoft','Sign-in started');m.loginRedirect({scopes:SCOPES,prompt:'select_account'})};d.appendChild(document.createElement('br'));d.appendChild(b)}}
+async function signOut(){famLog('Microsoft','Signed out');const m=await initMsal().catch(()=>null);if(m&&account){await m.logoutRedirect({account})}else say('You are not signed in.')}
+async function graph(path,body){const tk=await token();if(!tk)return null;const r=await fetch('https://graph.microsoft.com/v1.0'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined});if(!r.ok)throw new Error('Microsoft answered '+r.status);return r}
+async function download(path,name,btn){famLog('Robot',/format=pdf/.test(path)?'Downloaded as PDF':'Downloaded file',name);const t=btn.textContent;btn.textContent='Getting file…';btn.disabled=true;
+  try{const r=await graph(path);if(!r){signInCard('');return}const blob=await r.blob();const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name.replace(/[\\/:*?"<>|]/g,' ');document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);btn.textContent='Downloaded'}
+  catch(e){btn.textContent=t;btn.disabled=false;say("I couldn't download that one. Please use Open instead.")}}
+const day=d=>d?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dubai'}).format(new Date(d)):'';
+const folder=u=>{try{const p=decodeURIComponent(new URL(u).pathname).split('/');return p.slice(-3,-1).join(' / ')}catch(e){return ''}};
+async function searchFiles(q,t,guess,ar){famLog('Robot','Searched documents',q);
+  const words=ar?t:clean(t),type=ar?'':ftype(t);if(!words&&!type){say('Which document do you need? Give me a few words from its name, the project or the type.');return}
+  const T=typing();let j=null,err='';
+  try{j=await ws({action:'search',q:words||type,type})}catch(e){err=e.message}T.remove();
+  if(!j){say(/not connected/i.test(err)?'Your document folders are not connected yet. Grace connects them once from the back end; after that I search them with no login.':'Something went wrong while searching. Please try again in a moment.');return}
+  const hits=j.items;
+  if(!hits.length){if(guess)famLog('Robot','Not understood',q);say(ar?AR.T.found(0,words):guess?`I'm not sure what you meant, so I searched your folders for "${words}" and found nothing. Could you put it another way?`:`I couldn't find a file for "${words}${type?' ('+type.toUpperCase()+')':''}" in your folders. Try other words or the project name.`);return}
+  const top=hits.slice(0,5);famLog('Robot','Documents found',words,hits.length+' · newest '+top[0].name);
+  const d=say(ar?AR.T.found(hits.length,words):top.length===1?`Here it is, Omar: ${top[0].name}, in ${top[0].where}.`:`I found ${hits.length>top.length?hits.length+' files':top.length+' files'} for "${words}". The newest is ${top[0].name}, from ${day(top[0].modified)}, in ${top[0].where}.`);
+  d.appendChild(cards(top.map(fileItem)));}
+async function searchMail(q,t){famLog('Robot','Searched emails',q);
+  if(!MS_ID||!(await token())){signInCard(q);return}
+  const from=(t.match(/\bfrom\s+([a-z.@\s]+?)(?:\s+(?:about|regarding|re|on|with)\b|$)/)||[])[1];
+  let words=clean(t.replace(/\b(e-?mails?|mails?|outlook|inbox|regarding|re)\b/g,' ').replace(/\bfrom\s+[a-z.@\s]+?(?=\s+(about|regarding|re|on|with)\b|$)/,' '));
+  const qs=[words,from?'from:'+from.trim().split(/\s+/)[0]:''].filter(Boolean).join(' ')||'*';
+  const T=typing();
+  try{const r=await graph('/search/query',{requests:[{entityTypes:['message'],query:{queryString:qs},from:0,size:8}]});
+    const hits=((await r.json()).value?.[0]?.hitsContainers?.[0]?.hits||[]).map(h=>h.resource).filter(Boolean);T.remove();
+    if(!hits.length){say(`I couldn't find an email for "${qs}". Try the sender's name or other words from the subject.`);return}
+    hits.sort((a,b)=>new Date(b.receivedDateTime)-new Date(a.receivedDateTime));const top=hits.slice(0,5);
+    const d=say(`Here ${top.length===1?'is the email':'are the emails'} I found. The newest is from ${top[0].from?.emailAddress?.name||'the sender'}, ${day(top[0].receivedDateTime)}.`);
+    d.appendChild(cards(top.map(m=>({title:m.subject||'(no subject)',detail:[m.from?.emailAddress?.name,day(m.receivedDateTime),m.hasAttachments?'has attachments':''].filter(Boolean).join(' · '),url:m.webLink,openLabel:'Open in Outlook'}))));
+  }catch(e){T.remove();say('Something went wrong while searching your emails. Please try again in a moment.')}}
+// back from Microsoft sign-in: open the box and run what he asked
+(async()=>{if(!MS_ID)return;try{await initMsal()}catch(e){return}let p='';try{p=sessionStorage.getItem('famPending')||'';sessionStorage.removeItem('famPending')}catch(e){}
+  if(account&&/[?#&](code|state)=/.test(location.href+location.hash)||p){open(true);if(p)send(p)}})();
+}
+</script>
+</body>
+</html>

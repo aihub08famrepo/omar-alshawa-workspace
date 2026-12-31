@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Activity log – Omar AlShawa Workspace</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f3f4f4,#0f1113);--card:light-dark(#fff,#181b1e);--ink:light-dark(#111214,#eceef0);--mute:light-dark(#686d73,#9aa1a8);--line:light-dark(#e1e3e5,#2a2f34);--gold:light-dark(#5b6b7a,#9fb0c0)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Reddit Sans",system-ui,sans-serif}
+header{background:#111214;color:#f3efe6;padding:28px clamp(18px,4vw,56px)}header small{color:#aeb8c0;letter-spacing:.12em;text-transform:uppercase;font-size:12px}header h1{margin:4px 0 0;font:500 clamp(26px,3vw,38px)/1.15 "Reddit Sans",sans-serif}header h1 em{font-style:normal;color:#9fb0c0}
+main{padding:24px clamp(18px,4vw,56px) 60px;max-width:1600px;margin:0 auto}
+.box{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-bottom:18px}
+.kpis .box b{display:block;font:500 32px/1.1 "Reddit Sans",sans-serif}.kpis .box span{color:var(--mute);font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:14px;margin-bottom:18px}
+h2{font:600 15px "Reddit Sans",sans-serif;margin:0 0 10px}
+ol,ul{margin:0;padding-left:20px}li{margin:4px 0}li small{color:var(--mute)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+input,select,button{font:inherit;height:40px;border:1px solid var(--line);border-radius:9px;padding:0 12px;background:var(--card);color:var(--ink)}
+button{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600;cursor:pointer}
+input[type=search]{flex:1;min-width:220px}
+.tbl{overflow:auto;max-height:70vh;border:1px solid var(--line);border-radius:10px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:13px}th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}th{position:sticky;top:0;background:var(--card);font-weight:600}
+td:nth-child(4){max-width:420px;overflow-wrap:anywhere}
+#pinBox{max-width:380px;margin:60px auto}#pinBox p{color:var(--mute)}#err{color:#b3261e}
+.mute{color:var(--mute)}
+</style>
+</head>
+<body>
+<header><small>fäm Interior · back end</small><h1>Activity log · <em>Omar AlShawa Workspace</em></h1></header>
+<main>
+  <form class="box" id="pinBox" hidden><h2>Enter the log PIN</h2><p>Only Grace can see this page. The PIN is set in the back end (Script properties → ADMIN_PIN).</p>
+    <div class="tools"><input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="PIN" required><button>Open log</button></div><p id="err" role="alert"></p></form>
+  <div id="view" hidden>
+    <div class="kpis" id="kpis"></div>
+    <div class="grid">
+      <section class="box"><h2>Apps he opens most</h2><ol id="topApps"></ol></section>
+      <section class="box"><h2>Documents he opens most</h2><ol id="topDocs"></ol></section>
+      <section class="box"><h2>Questions the robot didn't understand</h2><p class="mute" style="margin:0 0 8px;font-size:13px">These show what to teach it next.</p><ul id="unknown"></ul></section>
+      <section class="box"><h2>Activity by day</h2><div class="tbl" style="max-height:260px"><table><thead><tr><th>Day</th><th>Actions</th><th>Robot questions</th><th>Devices</th></tr></thead><tbody id="days"></tbody></table></div></section>
+    </div>
+    <section><div class="tools"><input id="q" type="search" placeholder="Search the log" aria-label="Search the log"><select id="sec" aria-label="Section"><option value="">All sections</option></select><button type="button" id="csv">Download CSV</button><button type="button" id="ref">Refresh</button></div>
+      <div class="tbl"><table><thead id="th"></thead><tbody id="tb"></tbody></table></div><p class="mute" id="count"></p></section>
+  </div>
+</main>
+<script src="config.js"></script>
+<script>
+{
+const $=id=>document.getElementById(id),URL_=(window.OMAR_WS_SCRIPT_URL||'').trim();
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let rows=[],head=[];
+async function load(pin){
+  const r=await fetch(URL_+'?action=log&pin='+encodeURIComponent(pin)+'&t='+Date.now());const j=await r.json();
+  if(!j.ok)throw new Error(j.error||'Could not load');head=j.head;rows=j.rows.slice().reverse();
+  try{sessionStorage.setItem('famLogPin',pin)}catch(e){}
+  $('pinBox').hidden=true;$('view').hidden=false;draw();
+}
+const count=(list,key)=>{const m=new Map();list.forEach(r=>{const k=key(r);if(k)m.set(k,(m.get(k)||0)+1)});return [...m].sort((a,b)=>b[1]-a[1])};
+function draw(){
+  const visits=rows.filter(r=>r[2]==='Opened'&&r[1]==='Workspace').length,days=new Set(rows.map(r=>r[0].slice(0,10))).size;
+  const asked=rows.filter(r=>r[1]==='Robot'&&r[2]==='Asked').length,docs=rows.filter(r=>/Opened document|Downloaded/.test(r[2])).length;
+  const prog=rows.filter(r=>r[2]==='Programme checked').length,unk=rows.filter(r=>r[2]==='Not understood');
+  $('kpis').innerHTML=[[visits,'Visits'],[days,'Active days'],[asked,'Questions to the robot'],[docs,'Documents opened'],[prog,'Programmes checked'],[unk.length,'Not understood']].map(([n,l])=>`<div class="box"><b>${n}</b><span>${l}</span></div>`).join('');
+  $('topApps').innerHTML=count(rows.filter(r=>r[2]==='Opened app'),r=>r[3]).slice(0,10).map(([k,n])=>`<li>${esc(k)} <small>· ${n}×</small></li>`).join('')||'<li class="mute">Nothing yet</li>';
+  $('topDocs').innerHTML=count(rows.filter(r=>/Opened document|Downloaded/.test(r[2])),r=>r[3]).slice(0,10).map(([k,n])=>`<li>${esc(k)} <small>· ${n}×</small></li>`).join('')||'<li class="mute">Nothing yet</li>';
+  $('unknown').innerHTML=unk.slice(0,15).map(r=>`<li>${esc(r[3])} <small>· ${esc(r[0].slice(0,16))}</small></li>`).join('')||'<li class="mute">None, so far</li>';
+  const byDay=new Map();rows.forEach(r=>{const d=r[0].slice(0,10);const o=byDay.get(d)||{n:0,q:0,dev:new Set()};o.n++;if(r[2]==='Asked')o.q++;if(r[5]&&r[5]!=='server')o.dev.add(r[5].split(' · ')[0]);byDay.set(d,o)});
+  $('days').innerHTML=[...byDay].slice(0,60).map(([d,o])=>`<tr><td>${esc(d)}</td><td>${o.n}</td><td>${o.q}</td><td>${esc([...o.dev].join(', '))}</td></tr>`).join('');
+  const secs=[...new Set(rows.map(r=>r[1]))].sort();const cur=$('sec').value;$('sec').innerHTML='<option value="">All sections</option>'+secs.map(s=>`<option${s===cur?' selected':''}>${esc(s)}</option>`).join('');
+  $('th').innerHTML='<tr>'+head.slice(0,7).map(h=>`<th>${esc(h)}</th>`).join('')+'</tr>';table();
+}
+function table(){const q=$('q').value.trim().toLowerCase(),sec=$('sec').value;
+  const list=rows.filter(r=>(!sec||r[1]===sec)&&(!q||r.join(' ').toLowerCase().includes(q)));
+  $('tb').innerHTML=list.slice(0,1500).map(r=>'<tr>'+r.slice(0,7).map(c=>`<td>${esc(c)}</td>`).join('')+'</tr>').join('');
+  $('count').textContent=`${list.length} line${list.length===1?'':'s'}${list.length>1500?' (showing the newest 1,500)':''}`}
+$('q').oninput=table;$('sec').onchange=table;
+$('csv').onclick=()=>{const c=v=>'"'+String(v).replace(/"/g,'""')+'"';const txt=[head,...rows].map(r=>r.map(c).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv'}));a.download='Omar AlShawa Workspace - activity log.csv';a.click()};
+$('ref').onclick=()=>{let p='';try{p=sessionStorage.getItem('famLogPin')||''}catch(e){}load(p).catch(()=>{})};
+$('pinBox').onsubmit=async e=>{e.preventDefault();$('err').textContent='';try{await load($('pin').value)}catch(err){$('err').textContent=err.message==='Wrong PIN'?'That PIN is not right.':'Could not load the log: '+err.message}};
+let saved='';try{saved=sessionStorage.getItem('famLogPin')||''}catch(e){}
+if(!URL_){$('pinBox').hidden=false;$('err').textContent='The back end link is not set in config.js yet.'}
+else if(saved)load(saved).catch(()=>{$('pinBox').hidden=false});else $('pinBox').hidden=false;
+}
+</script>
+</body>
+</html>
