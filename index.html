@@ -591,7 +591,7 @@ async function peek(app){
   d.appendChild(cards([{title:app.name,detail:app.cat,url:app.url}]));}
 // ---------- recent documents (synced across his devices through the log) ----------
 async function recent(openLast,ar){const T=typing();let j=null;try{j=await ws({action:'recent'})}catch(e){}T.remove();
-  const items=(j&&j.items||[]).map(x=>{const [drive,id]=String(x.ref||'').split('|');return {name:x.name,drive,id,modified:x.when,where:'opened '+x.when.slice(0,16)}}).filter(x=>x.drive&&x.id);
+  const items=(j&&j.items||[]).map(x=>{const r=String(x.ref||''),k=r.indexOf('|'),drive=r.slice(0,k),id=r.slice(k+1);return {name:x.name,drive,id,modified:x.when,where:'opened '+String(x.when).slice(0,16)}}).filter(x=>x.drive&&x.id);
   if(!items.length){say(ar?AR.T.recentNone():'You haven\'t opened any documents from the workspace yet.');return}
   if(openLast){const d=say(`The last document you opened was ${items[0].name}.`);d.appendChild(cards([{title:items[0].name,detail:items[0].where,file:items[0]}]));return}
   const d=say(ar?AR.T.recent():'Your recent documents:');d.appendChild(cards(items.slice(0,6).map(f=>({title:f.name,detail:f.where,file:f}))))}

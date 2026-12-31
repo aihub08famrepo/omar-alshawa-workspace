@@ -16,9 +16,11 @@
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([u], { type: type || 'application/octet-stream' }));
     a.download = String(name).replace(/[\\/:*?"<>|]/g, ' '); document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
   }
+  const linkOf = f => f.url || (f.drive === 'idx' ? f.id : '');
   const FILES = {
-    kind, office, day, size,
+    kind, office, day, size, linkOf,
     async open(f, btn) {
+      if (linkOf(f)) { famLog('Documents', 'Opened document', f.name, 'idx|' + linkOf(f)); window.open(linkOf(f), '_blank', 'noopener'); return; }
       famLog('Documents', 'Opened document', f.name, f.drive + '|' + f.id);
       const w = window.open('', '_blank'); // opened now so the phone does not block it
       const t = btn && btn.textContent; if (btn) { btn.textContent = 'Opening…'; btn.disabled = true; }
@@ -27,6 +29,7 @@
       if (btn) { btn.textContent = t; btn.disabled = false; }
     },
     async download(f, how, btn) {
+      if (linkOf(f)) { const u = linkOf(f); famLog('Documents', 'Downloaded', f.name, 'idx|' + u); window.open(u + (u.includes('?') ? '&' : '?') + 'download=1', '_blank', 'noopener'); return; }
       famLog('Documents', how === 'pdf' ? 'Downloaded as PDF' : 'Downloaded', f.name, f.drive + '|' + f.id);
       const t = btn && btn.textContent; if (btn) { btn.textContent = 'Getting file…'; btn.disabled = true; }
       try {
@@ -36,12 +39,12 @@
       } catch (e) { if (btn) { btn.textContent = t; btn.disabled = false; } alert('That file could not be downloaded: ' + e.message); return; }
       setTimeout(() => { if (btn) { btn.textContent = t; btn.disabled = false; } }, 2500);
     },
-    async bytes(f) { const j = await ws({ action: 'file', drive: f.drive, item: f.id, how: 'raw' }); const bin = atob(j.base64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; },
+    async bytes(f) { if (linkOf(f)) throw new Error('I can only read a programme you send me with the 📎 button for now'); const j = await ws({ action: 'file', drive: f.drive, item: f.id, how: 'raw' }); const bin = atob(j.base64), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; },
     // buttons for one file, used by the panel and by the assistant
     actions(f) {
       const box = document.createElement('div'); box.className = 'fa';
       const mk = (label, fn, pri) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = label; if (pri) b.className = 'pri'; b.onclick = e => { e.stopPropagation(); fn(b); }; box.appendChild(b); };
-      mk('Open', b => FILES.open(f, b), true); mk('Download', b => FILES.download(f, 'file', b)); if (office(f.name)) mk('PDF', b => FILES.download(f, 'pdf', b));
+      mk('Open', b => FILES.open(f, b), true); mk('Download', b => FILES.download(f, 'file', b)); if (office(f.name) && !linkOf(f)) mk('PDF', b => FILES.download(f, 'pdf', b));
       return box;
     }
   };
