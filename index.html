@@ -293,8 +293,8 @@ function card(a){
   const conf=confirmId===a.id?`<div class="confirm"><b>Delete this app?</b><button data-act="no" data-id="${esc(a.id)}">Keep</button><button class="del" data-act="yes" data-id="${esc(a.id)}">Delete</button></div>`:'';
   return `<article class="card">
     <a class="body" href="${esc(safe(a.url))}" target="_blank" rel="noopener"${isFolder(a)?` data-folder="${esc(a.id)}"`:''}>
-      <span class="ic" aria-hidden="true">${isFolder(a)?FOLDER_SVG:esc(ini)}</span><span class="go" aria-hidden="true">${isFolder(a)?'›':'↗'}</span>
-      <div><h3>${esc(a.name)}</h3>${a.desc?`<p>${esc(a.desc)}</p>`:''}<div class="u">${isFolder(a)?'Document folder · opens here':esc(host(a.url))}</div><div class="d">${a.updated?'Updated '+esc(fmtD(a.updated)):''}</div></div>
+      <span class="ic" aria-hidden="true">${isFolder(a)?FOLDER_SVG:esc(ini)}</span><span class="go" aria-hidden="true">${isFolder(a)&&window.FAM_MS_ON?'›':'↗'}</span>
+      <div><h3>${esc(a.name)}</h3>${a.desc?`<p>${esc(a.desc)}</p>`:''}<div class="u">${isFolder(a)?(window.FAM_MS_ON?'Document folder · opens here':'OneDrive folder'):esc(host(a.url))}</div><div class="d">${a.updated?'Updated '+esc(fmtD(a.updated)):''}</div></div>
     </a>
     <footer>
       <button data-act="pin" data-id="${esc(a.id)}" class="${a.pinned?'on':''}" aria-pressed="${!!a.pinned}">${a.pinned?'★ Pinned':'☆ Pin'}</button>
@@ -380,7 +380,7 @@ addEventListener('keydown',e=>{
 });
 $('fCatSel').addEventListener('change',e=>showNewCat(e.target.value==='__new'));
 $('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.newcat){openForm(null,true);toast('Name the new category, then add its first app or folder');famLog('Apps','New category started');return}cat=b.dataset.cat;render();famLog('Apps','Category',cat)});
-$('list').addEventListener('click',e=>{const a=e.target.closest('a.body');if(!a)return;if(a.dataset.folder&&window.FAM_FOLDER){e.preventDefault();window.FAM_FOLDER.open(a.dataset.folder);return}const c=a.closest('[data-id]')||a.parentElement;famLog('Apps','Opened app',(a.querySelector('h3,b,strong')||a).textContent,a.href)},true);
+$('list').addEventListener('click',e=>{const a=e.target.closest('a.body');if(!a)return;if(a.dataset.folder&&window.FAM_FOLDER&&window.FAM_MS_ON){e.preventDefault();window.FAM_FOLDER.open(a.dataset.folder);return}const c=a.closest('[data-id]')||a.parentElement;famLog('Apps','Opened app',(a.querySelector('h3,b,strong')||a).textContent,a.href)},true);
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
   const a=apps.find(x=>x.id===b.dataset.id);if(!a)return;
@@ -559,7 +559,7 @@ async function send(q){
   if(r&&r.score>=0.6&&/^(can|could|do|does|are|is it possible|how do|how does|what does|which)\b/.test(t)&&!SEARCHV.test(t)&&!/\b(find|send|get)\b/.test(t)){reply(r);return}
   if(r&&r.score>=0.75&&!(SEARCHV.test(t)&&!KEEPKB.includes(r.cat))&&!docExtra){reply(r);return}
   if(/^(open|launch|go to|take me to)\b/.test(t)){const name=t.replace(/^(open|launch|go to|take me to)\s+(the\s+|my\s+)?/,'').trim();const hit=findApp(name);
-    if(hit){if(isFolderApp(hit)){say(`Opening the ${hit.name} folder.`);window.FAM_FOLDER.open(hit.id);return}const d=say(`Here is ${hit.name}.`);d.appendChild(cards([{title:hit.name,detail:hit.cat,url:hit.url}]));return}
+    if(hit){if(isFolderApp(hit)&&window.FAM_MS_ON){say(`Opening the ${hit.name} folder.`);window.FAM_FOLDER.open(hit.id);return}const d=say(`Here is ${hit.name}.`);d.appendChild(cards([{title:hit.name,detail:hit.cat,url:hit.url}]));return}
     if(!DOCW.test(t)){say(`I couldn't find an app called "${name}" on your page. You can add it with + Add app.`);return}}
   if(/\b(e-?mails?|mail|outlook|inbox)\b/.test(t)&&(SEARCHV.test(t)||/\bfrom\b|\babout\b/.test(t))){await searchMail(q,t);return}
   if(SEARCHV.test(t)||DOCW.test(t)){await searchFiles(q,t);return}

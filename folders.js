@@ -58,7 +58,7 @@
 #fp .crumbs{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:4px;font-size:13px;color:var(--mute)}#fp .crumbs button{border:0;background:none;padding:2px 4px;font:inherit;color:var(--gold);cursor:pointer}#fp .crumbs span{padding:2px 0}
 #fp .tools input{flex:1;min-width:200px;height:42px;border:1px solid var(--line);border-radius:10px;padding:0 12px;font-size:15px;background:var(--bg);color:var(--ink)}
 #fp .tools .askb{height:42px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:10px;padding:0 14px;font:600 13px "Reddit Sans",sans-serif;cursor:pointer}
-#fp .rows{overflow:auto;padding:8px 14px 30px}
+#fp .rows{overflow:auto;padding:8px 14px 30px}#fp .tools .od{display:inline-flex;align-items:center;text-decoration:none;background:var(--card);color:var(--ink);border-color:var(--line)}
 #fp .row{display:flex;align-items:center;gap:12px;padding:10px 8px;border-bottom:1px solid var(--line);border-radius:8px}
 #fp .row.dir{cursor:pointer}#fp .row.dir:hover{background:var(--bg)}
 #fp .row .t{flex:none;width:38px;height:38px;border-radius:9px;display:grid;place-items:center;background:var(--ink);color:var(--bg);font:600 10px "Reddit Sans",sans-serif;letter-spacing:.04em}
@@ -69,7 +69,7 @@
   document.head.appendChild(css);
   const pane = document.createElement('div'); pane.id = 'fp'; pane.hidden = true;
   pane.innerHTML = `<div class="pn" role="dialog" aria-modal="true" aria-labelledby="fpT"><header><span class="ic" aria-hidden="true"></span><h2 id="fpT">Folder<small id="fpS"></small></h2><button type="button" id="fpX" aria-label="Close folder">×</button></header>
-  <div class="tools"><div class="crumbs" id="fpC"></div><input id="fpQ" type="search" placeholder="Search in this folder" aria-label="Search in this folder"><button type="button" class="askb" id="fpA">Ask the assistant</button></div><div class="rows" id="fpR"></div></div>`;
+  <div class="tools"><div class="crumbs" id="fpC"></div><input id="fpQ" type="search" placeholder="Search in this folder" aria-label="Search in this folder"><a class="askb od" id="fpO" target="_blank" rel="noopener">Open in OneDrive ↗</a><button type="button" class="askb" id="fpA">Ask the assistant</button></div><div class="rows" id="fpR"></div></div>`;
   document.body.appendChild(pane);
   const FOLD = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7.5a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2V17a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   pane.querySelector('.ic').innerHTML = FOLD;
@@ -117,7 +117,7 @@
   window.FAM_FOLDER = {
     open(appId) {
       const a = (window.FAM_APPS || []).find(x => x.id === appId); if (!a) return;
-      lastFocus = document.activeElement; cur = { id: a.id, name: a.name };
+      lastFocus = document.activeElement; cur = { id: a.id, name: a.name }; $('fpO').href = /^https:\/\//i.test(a.url) ? a.url : '#';
       $('fpT').firstChild.textContent = a.name; pane.hidden = false; document.body.style.overflow = 'hidden'; $('fpX').focus(); go('', '');
     }
   };
