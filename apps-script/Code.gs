@@ -30,7 +30,7 @@ function setup() {
   const ss = book_();
   let sh = ss.getSheetByName(SHEET);
   if (!sh) sh = ss.insertSheet(SHEET);
-  logSheet_();
+  logSheet_(); inbox_();
   if (sh.getLastRow() > 1) return; // already set up – never overwrite
   const now = Date.now();
   const rows = [
@@ -227,11 +227,69 @@ function callback_(p) {
   return HtmlService.createHtmlOutput('Unknown sign-in.');
 }
 
+
+// ---------------- file index from Power Automate (no Microsoft sign-in needed) ----------------
+// A Power Automate flow (under Grace's account) lists the files in her folders every hour and adds rows here:
+// run | folder | part | data (JSON list of {n: name, p: folder path, l: link, m: modified, f: is folder})
+const INBOX = 'Files Inbox', INBOX_HEAD = ['run', 'folder', 'part', 'data'];
+function inbox_() { const ss = book_(); let sh = ss.getSheetByName(INBOX); if (!sh) { sh = ss.insertSheet(INBOX); sh.getRange(1, 1, 1, 4).setValues([INBOX_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); } return sh; }
+function setupIndex() { inbox_(); }
+const relOf_ = p => decodeURIComponent(String(p || '')).replace(/\\/g, '/').replace(/^.*?\/?Documents\//i, '').replace(/^\/+|\/+$/g, '');
+function rootRel_(a) { const u = isMsLink_(a.data) ? a.data : a.url; let id = ''; try { id = (u.match(/[?&]id=([^&]+)/) || [])[1] || ''; } catch (e) {} return relOf_(id || u.replace(/^https:\/\/[^/]+/, '')); }
+function index_() {
+  const sh = inbox_(), n = sh.getLastRow() - 1; if (n < 1) return [];
+  const v = sh.getRange(2, 1, n, 4).getValues();
+  const latest = {}; v.forEach(r => { const f = String(r[1]); if (!latest[f] || String(r[0]) > latest[f]) latest[f] = String(r[0]); });
+  const out = [], seen = {}; let stale = 0;
+  v.forEach((r, i) => {
+    if (String(r[0]) !== latest[String(r[1])]) { if (i === stale) stale++; return; }
+    let list = []; try { list = JSON.parse(r[3]); } catch (e) {}
+    list.forEach(x => { const rel = relOf_(x.p), name = String(x.n || ''); const key = rel + '/' + name; if (!name || seen[key]) return; seen[key] = 1;
+      out.push({ name, rel, url: String(x.l || ''), modified: x.m ? new Date(x.m).toISOString() : '', folder: x.f === true || String(x.f).toLowerCase() === 'true' }); });
+  });
+  if (stale > 0) { try { sh.deleteRows(2, stale); } catch (e) {} } // old runs at the top are cleared
+  return out;
+}
+const indexOn_ = () => { const sh = book_().getSheetByName(INBOX); return !!sh && sh.getLastRow() > 1; };
+function idxRow_(x, app) { return { id: x.folder ? (x.rel ? x.rel + '/' : '') + x.name : x.url, drive: 'idx', name: x.name, folder: x.folder, count: null, size: 0, modified: x.modified, by: '', ext: (x.name.match(/\.(\w+)$/) || [])[1] || '', url: x.folder ? '' : x.url, where: app ? app.name : '', app: app ? app.id : '' }; }
+function idxApps_() { return folderApps_().map(a => ({ a, root: rootRel_(a) })).filter(x => x.root); }
+const under_ = (rel, root) => rel === root || rel.indexOf(root + '/') === 0;
+function idxList_(appId, relPath) {
+  const a = appById_(appId); if (!a) throw new Error('Folder not found');
+  const root = rootRel_(a), here = relPath ? relOf_(relPath) : root;
+  if (!under_(here, root)) throw new Error('That folder is not in your folders');
+  const all = index_().filter(x => under_(x.rel, root));
+  const items = all.filter(x => x.rel === here).map(x => idxRow_(x, a));
+  // folders implied by deeper paths
+  const have = {}; items.filter(i => i.folder).forEach(i => have[i.name] = 1);
+  all.forEach(x => { if (x.rel.indexOf(here + '/') === 0) { const nm = x.rel.slice(here.length + 1).split('/')[0]; if (nm && !have[nm]) { have[nm] = 1; items.push({ id: here + '/' + nm, drive: 'idx', name: nm, folder: true, count: null, size: 0, modified: '', by: '', ext: '', url: '', where: a.name, app: a.id }); } } });
+  items.forEach(i => { if (i.folder) { const p = here + '/' + i.name; i.count = all.filter(x => x.rel === p).length; i.id = p; } });
+  const crumbs = [{ name: a.name, drive: 'idx', id: '' }];
+  here.slice(root.length).split('/').filter(Boolean).forEach((nm, k, arr) => crumbs.push({ name: nm, drive: 'idx', id: root + '/' + arr.slice(0, k + 1).join('/') }));
+  return { folder: a.name, crumbs, items: items.sort((x, y) => (y.folder - x.folder) || x.name.localeCompare(y.name)) };
+}
+function idxSearch_(q, type) {
+  let img = false;
+  const words = String(q).toLowerCase().split(/\s+/).filter(w => w.length > 1).map(w => w.replace(/s$/, ''))
+    .filter(w => { if (/^(photo|picture|pic|image|img|render)$/.test(w)) { img = true; return false; } return !/^(of|the|me|give|send|all|my|our|some|for|and|any|latest|new|file|document|please)$/.test(w); });
+  const roots = idxApps_(), out = [];
+  index_().forEach(x => {
+    if (x.folder) return; const r = roots.find(o => under_(x.rel, o.root)); if (!r) return;
+    const hay = (x.name + ' ' + x.rel + ' ' + r.a.name).toLowerCase().replace(/[_\-.]/g, ' ');
+    if (type && !new RegExp('\\.' + type + 'x?$', 'i').test(x.name)) return;
+    if (img && !/\.(jpe?g|png|heic|webp|gif|tiff?)$/i.test(x.name)) return;
+    if (words.length && !words.every(w => hay.indexOf(w) >= 0)) return;
+    out.push(idxRow_(x, r.a));
+  });
+  return out.sort((x, y) => String(y.modified).localeCompare(String(x.modified))).slice(0, 20);
+}
+function idxChanges_(since) { const roots = idxApps_(); return index_().filter(x => !x.folder && Date.parse(x.modified) > since).map(x => { const r = roots.find(o => under_(x.rel, o.root)); return r ? idxRow_(x, r.a) : null; }).filter(Boolean).sort((x, y) => String(y.modified).localeCompare(String(x.modified))).slice(0, 15); }
+
 // ---------------- look inside an app ----------------
 function peek_(id) {
   const a = appById_(id); if (!a) throw new Error('App not found');
   const target = a.data || a.url;
-  if (isMsLink_(target)) { const f = listFolder_(id); return { kind: 'folder', name: a.name, items: f.items.slice(0, 200) }; }
+  if (isMsLink_(target)) { const f = msConnected_() ? listFolder_(id) : idxList_(id, ''); return { kind: 'folder', name: a.name, items: f.items.slice(0, 200) }; }
   if (isSheetLink_(target)) {
     const ss = SpreadsheetApp.openByUrl(target);
     return { kind: 'sheet', name: a.name, title: ss.getName(), tabs: ss.getSheets().slice(0, 10).map(s => { const v = s.getRange(1, 1, Math.min(6, Math.max(1, s.getLastRow())), Math.min(12, Math.max(1, s.getLastColumn()))).getDisplayValues(); return { name: s.getName(), rows: Math.max(0, s.getLastRow() - 1), head: v[0], sample: v.slice(1, 6) }; }) };
@@ -263,8 +321,9 @@ function brief_(since) {
   const log = readLog_(3000).reverse();
   const prog = log.find(r => r[2] === 'Programme checked');
   const unanswered = log.filter(r => r[2] === 'Not understood').length;
-  let files = [], ms = msConnected_();
-  if (ms) try { files = changes_(since || Date.now() - 864e5 * 3); } catch (e) { ms = false; }
+  let files = [], ms = msConnected_() || indexOn_();
+  if (msConnected_()) { try { files = changes_(since || Date.now() - 864e5 * 3); } catch (e) { ms = false; } }
+  else if (ms) files = idxChanges_(since || Date.now() - 864e5 * 3);
   const apps = readAll_().filter(a => a.updated > (since || 0));
   return { files, ms, prog: prog ? { name: prog[3], result: prog[4], when: prog[0] } : null, newApps: apps.map(a => a.name), unanswered };
 }
@@ -312,11 +371,11 @@ function doGet(e) {
   try {
     if (p.code && p.state) return callback_(p);
     switch (p.action || '') {
-      case '': return out_({ ok: true, apps: readAll_(), ms: msConnected_(), procore: procoreOn_() });
+      case '': return out_({ ok: true, apps: readAll_(), ms: msConnected_() || indexOn_(), docs: msConnected_() ? 'microsoft' : indexOn_() ? 'index' : '', procore: procoreOn_() });
       case 'connect': return connectPage_(p.pin);
       case 'procoreconnect': return procoreConnect_(p.pin);
-      case 'folder': return out_(Object.assign({ ok: true }, listFolder_(p.app, p.drive, p.item)));
-      case 'search': return out_({ ok: true, items: search_(String(p.q || '').slice(0, 120), String(p.type || '').replace(/\W/g, '')) });
+      case 'folder': return out_(Object.assign({ ok: true }, msConnected_() ? listFolder_(p.app, p.drive, p.item) : idxList_(p.app, p.item)));
+      case 'search': { const q = String(p.q || '').slice(0, 120), ty = String(p.type || '').replace(/\W/g, ''); return out_({ ok: true, items: msConnected_() ? search_(q, ty) : idxSearch_(q, ty) }); }
       case 'file': return out_(Object.assign({ ok: true }, file_(p.drive, p.item, p.how)));
       case 'peek': return out_(Object.assign({ ok: true }, peek_(p.app)));
       case 'recent': return out_({ ok: true, items: recent_() });
