@@ -612,7 +612,7 @@ async function procore(t){const what=/submittal/.test(t)?'submittals':'rfis';con
   const d=say(`${j.project.name}: ${j.items.length} ${what==='rfis'?'RFIs':'submittals'}, ${open.length} still open.`+(open.length?'\n'+open.slice(0,8).map(x=>`• ${x.number?'#'+x.number+' ':''}${x.title}${x.status?' ('+x.status+')':''}${x.due?' · due '+x.due:''}`).join('\n'):''));
   d.appendChild(cards([{title:'Open in Procore',detail:j.project.name,url:`https://app.procore.com/${j.project.id}/project/${what==='rfis'?'rfi':'submittal_logs'}`}]))}
 // ---------- Arabic ----------
-function setLang(l){langPref=l;try{localStorage.setItem('famLang',l)}catch(e){}const b=$('lang');b.textContent=l==='ar'?'ع':'EN';b.setAttribute('aria-label',l==='ar'?'Reply language: Arabic. Switch to English':'Reply language: English. Switch to Arabic');famLog('Robot','Language',l)}
+function setLang(l,quiet){langPref=l;try{localStorage.setItem('famLang',l)}catch(e){}const b=$('lang');b.textContent=l==='ar'?'ع':'EN';b.setAttribute('aria-label',l==='ar'?'Reply language: Arabic. Switch to English':'Reply language: English. Switch to Arabic');if(!quiet)famLog('Robot','Language',l)}
 async function arabic(q){
   const it=AR.intent(q),T=typing();await new Promise(r=>setTimeout(r,calm()?0:380));T.remove();
   const x=q.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d));
@@ -666,7 +666,7 @@ async function checkProgramme(q,t){
   try{const buf=await FILES.bytes(f);T.remove();const d=await analyseBuffer(buf,f.name);if(d)d.appendChild(cards([fileItem(f)]))}
   catch(e){T.remove();say(`I found ${f.name} but couldn't read it (${e.message}). You can send it to me with the 📎 button.`)}}
 $('ask2').addEventListener('submit',e=>{e.preventDefault();const v=$('q2').value;$('q2').value='';send(v)});
-setLang(langPref);$('lang').onclick=()=>setLang(langPref==='ar'?'en':'ar');
+setLang(langPref,true);$('lang').onclick=()=>setLang(langPref==='ar'?'en':'ar');
 const spkB=$('spk');const spkSet=v=>{speakOn=v;spkB.setAttribute('aria-pressed',v);spkB.textContent=v?'🔊':'🔈';try{localStorage.setItem('famSpeak',v?'1':'0')}catch(e){}if(!v&&window.speechSynthesis)speechSynthesis.cancel()};
 spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read aloud on':'Read aloud off')};
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('mic');
