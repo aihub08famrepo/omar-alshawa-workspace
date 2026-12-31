@@ -716,7 +716,7 @@ const folder=u=>{try{const p=decodeURIComponent(new URL(u).pathname).split('/');
 async function searchFiles(q,t,guess,ar){famLog('Robot','Searched documents',q);
   const words=ar?t:clean(t),type=ar?'':ftype(t);if(!words&&!type){say('Which document do you need? Give me a few words from its name, the project or the type.');return}
   const T=typing();let j=null,err='';
-  try{j=await ws({action:'search',q:words||type,type})}catch(e){err=e.message}T.remove();
+  if(window.FAM_MS_ON){try{j=await ws({action:'search',q:words||type,type})}catch(e){err=e.message}}else err='not connected';T.remove();
   if(!j&&(/not connected/i.test(err)||!window.FAM_MS_ON)){
     // not connected yet: point him to the folder that fits
     const ws_=(ar?t:(words+' '+type)).toLowerCase().split(/\s+/).filter(w=>w.length>2).map(w=>w.replace(/s$/,''));
