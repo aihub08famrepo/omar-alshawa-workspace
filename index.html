@@ -89,6 +89,8 @@ a{color:inherit}
 .side button[aria-current=true] span:last-child{color:var(--bg);opacity:.7}
 .side button span:last-child{color:var(--mute);font-size:12px}
 .side p{font-size:12px;color:var(--mute);margin:16px 12px}
+.side .newcat{justify-content:flex-start;color:var(--gold);font-weight:600;border:1px dashed var(--line)!important;margin-top:6px}.side .newcat:hover{color:var(--ink)}
+#fCat{margin-top:8px!important}
 @media(max-width:860px){.layout{grid-template-columns:1fr}.side nav{flex-direction:row;overflow-x:auto;position:static}.side button{flex:none}.side p,.side h2{display:none}}
 </style>
 <main class="wrap">
@@ -103,7 +105,7 @@ a{color:inherit}
 .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
 .grid .full{grid-column:1/-1}
 .form label{display:block;font-size:12px;font-weight:600;color:var(--mute)}
-.form input[type=text],.form input[type=url],.form textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);padding:11px 12px;font-size:16px;border-radius:2px}
+.form select,.form input[type=text],.form input[type=url],.form textarea{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);padding:11px 12px;font-size:16px;border-radius:2px}
 .form textarea{min-height:64px;resize:vertical}
 .chk{display:flex!important;align-items:center;gap:8px;color:var(--ink)!important;font-weight:500!important;min-height:44px}
 .chk input{width:18px;height:18px;accent-color:var(--gold)}
@@ -117,7 +119,7 @@ a{color:inherit}
     <h3 id="fTitle">Add app</h3>
     <div class="grid">
       <label>App name<input type="text" id="fName" required maxlength="80"></label>
-      <label>Category<input type="text" id="fCat" list="cats" required maxlength="60"><datalist id="cats"></datalist></label>
+      <label>Category<select id="fCatSel" required aria-label="Category"></select><input type="text" id="fCat" maxlength="60" placeholder="Name of the new category" aria-label="New category name" hidden></label>
       <label class="full">Link (URL)<input type="url" id="fUrl" required placeholder="https://"></label>
       <label class="full">Where its data lives (optional)<input type="url" id="fData" placeholder="https://  Google Sheet, OneDrive folder or data link"><small class="hint">Lets the assistant look inside this app. To add a document folder, paste the OneDrive or SharePoint folder link as the Link above.</small></label>
       <label class="full">Short description (optional)<textarea id="fDesc" maxlength="160" placeholder="What it's for"></textarea></label>
@@ -314,9 +316,9 @@ function render(){
   $('sCat').textContent=cs.length;
   const last=Math.max(0,...apps.map(a=>a.updated||0));
   $('sLast').textContent=last?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',timeZone:TZ}).format(new Date(last)):'–';
-  $('cats').innerHTML=cs.map(([c])=>`<option value="${esc(c)}">`).join('');
+  window.FAM_CATS=cs.map(([c])=>c);
   if(cat!=='all'&&!cs.some(([c])=>c===cat))cat='all';
-  $('nav').innerHTML=`<button data-cat="all" aria-current="${cat==='all'}"><span>All apps</span><span>${apps.length}</span></button>`+cs.map(([c,n])=>`<button data-cat="${esc(c)}" aria-current="${cat===c}"><span>${esc(c)}</span><span>${n}</span></button>`).join('');
+  $('nav').innerHTML=`<button data-cat="all" aria-current="${cat==='all'}"><span>All apps</span><span>${apps.length}</span></button>`+cs.map(([c,n])=>`<button data-cat="${esc(c)}" aria-current="${cat===c}"><span>${esc(c)}</span><span>${n}</span></button>`).join('')+`<button type="button" class="newcat" data-newcat="1">+ New category</button>`;
   if(!loaded)return;
   const t=q.trim().toLowerCase();
   let list=apps.filter(a=>(cat==='all'||a.cat===cat)&&(!t||[a.name,a.cat,a.url,a.desc].join(' ').toLowerCase().includes(t)));
@@ -333,12 +335,17 @@ function render(){
   window.FAM_APPS=apps;
 }
 
-function openForm(a){
+function fillCats(sel,newName){const list=[...new Set((window.FAM_CATS||[]).concat(newName?[newName]:[]))].sort((x,y)=>x.localeCompare(y));
+  $('fCatSel').innerHTML='<option value="" disabled>Choose a category</option>'+list.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__new">+ New category…</option>';
+  $('fCatSel').value=sel&&list.includes(sel)?sel:'';showNewCat(false)}
+function showNewCat(on){$('fCat').hidden=!on;$('fCat').required=on;if(on){$('fCatSel').value='__new';$('fCat').focus()}else $('fCat').value=''}
+function openForm(a,newCat){
   editing=a?a.id:null;
   $('fTitle').textContent=a?'Edit app':'Add app';
-  $('fName').value=a?.name||'';$('fCat').value=a?.cat||(cat!=='all'?cat:'');
+  $('fName').value=a?.name||'';fillCats(a?.cat||(cat!=='all'?cat:''));
   $('fUrl').value=a?.url||'';$('fData').value=a?.data||'';$('fDesc').value=a?.desc||'';$('fPin').checked=!!a?.pinned;
   $('fErr').hidden=true;$('form').hidden=false;$('fName').focus();
+  if(newCat){showNewCat(true);if(typeof newCat==='string')$('fCat').value=newCat}
   $('form').scrollIntoView({block:'nearest'});
 }
 function closeForm(){$('form').hidden=true;editing=null}
@@ -359,7 +366,7 @@ $('form').addEventListener('submit',async e=>{
   if(!/^https:\/\//i.test(url)){$('fErr').textContent='Use a full link starting with https://';$('fErr').hidden=false;return}
   const data=$('fData').value.trim();if(data&&!/^https:\/\//i.test(data)){$('fErr').textContent='The data link must start with https://';$('fErr').hidden=false;return}
   const prev=apps.find(x=>x.id===editing);
-  const a={id:editing||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:$('fName').value.trim(),cat:$('fCat').value.trim(),url,data,desc:$('fDesc').value.trim(),pinned:$('fPin').checked,updated:Date.now()};
+  const a={id:editing||('a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),name:$('fName').value.trim(),cat:(v=>(window.FAM_CATS||[]).find(c=>c.toLowerCase()===v.toLowerCase())||v)(($('fCatSel').value==='__new'?$('fCat').value:$('fCatSel').value).trim()),url,data,desc:$('fDesc').value.trim(),pinned:$('fPin').checked,updated:Date.now()};
   $('fSave').disabled=true;
   if(await save(a)){if(!prev)apps.push(a);else Object.assign(prev,a);closeForm();render();toast(prev?'Changes saved':'App added');if(!prev){try{const s2=JSON.parse(localStorage.getItem('famSeenApps')||'[]');s2.push(a.id);localStorage.setItem('famSeenApps',JSON.stringify(s2))}catch(e){};dispatchEvent(new CustomEvent('fam:newapps',{detail:[a],bubbles:false}))}}
   $('fSave').disabled=false;
@@ -371,7 +378,8 @@ addEventListener('keydown',e=>{
   if(e.key==='/'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){e.preventDefault();$('q').focus()}
   if(e.key==='Escape'&&!$('form').hidden)closeForm();
 });
-$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;cat=b.dataset.cat;render();famLog('Apps','Category',cat)});
+$('fCatSel').addEventListener('change',e=>showNewCat(e.target.value==='__new'));
+$('nav').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.newcat){openForm(null,true);toast('Name the new category, then add its first app or folder');famLog('Apps','New category started');return}cat=b.dataset.cat;render();famLog('Apps','Category',cat)});
 $('list').addEventListener('click',e=>{const a=e.target.closest('a.body');if(!a)return;if(a.dataset.folder&&window.FAM_FOLDER){e.preventDefault();window.FAM_FOLDER.open(a.dataset.folder);return}const c=a.closest('[data-id]')||a.parentElement;famLog('Apps','Opened app',(a.querySelector('h3,b,strong')||a).textContent,a.href)},true);
 $('list').addEventListener('click',async e=>{
   const b=e.target.closest('button[data-act]');if(!b)return;
