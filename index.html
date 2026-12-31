@@ -717,7 +717,17 @@ async function searchFiles(q,t,guess,ar){famLog('Robot','Searched documents',q);
   const words=ar?t:clean(t),type=ar?'':ftype(t);if(!words&&!type){say('Which document do you need? Give me a few words from its name, the project or the type.');return}
   const T=typing();let j=null,err='';
   try{j=await ws({action:'search',q:words||type,type})}catch(e){err=e.message}T.remove();
-  if(!j){say(/not connected/i.test(err)?'Your document folders are not connected yet. Grace connects them once from the back end; after that I search them with no login.':'Something went wrong while searching. Please try again in a moment.');return}
+  if(!j&&(/not connected/i.test(err)||!window.FAM_MS_ON)){
+    // not connected yet: point him to the folder that fits
+    const ws_=(ar?t:(words+' '+type)).toLowerCase().split(/\s+/).filter(w=>w.length>2).map(w=>w.replace(/s$/,''));
+    const folders=(window.FAM_APPS||[]).filter(isFolderApp);
+    const fit=folders.map(f=>({f,n:ws_.filter(w=>(f.name+' '+(f.desc||'')+' '+f.cat).toLowerCase().includes(w)).length})).filter(x=>x.n).sort((a,b)=>b.n-a.n).map(x=>x.f);
+    famLog('Robot','Search pointed to folder',q,fit.length?fit[0].name:'no folder');
+    const list=fit.length?fit:folders;
+    if(!list.length){say(ar?'لم تتم إضافة مجلدات بعد.':'There are no document folders on your page yet. Grace can add them with + Add app.');return}
+    const d=say(ar?`لا أستطيع البحث داخل الملفات بعد، لكن هذا هو المجلد المناسب، يفتح في OneDrive:`:fit.length?`I can't search inside your files yet, but this is the folder for that. It opens in OneDrive:`:`I can't search inside your files yet. Your folders open in OneDrive:`);
+    d.appendChild(cards(list.slice(0,3).map(f=>({title:f.name,detail:f.desc||f.cat,url:f.url}))));return}
+  if(!j){say('Something went wrong while searching. Please try again in a moment.');return}
   const hits=j.items;
   if(!hits.length){if(guess)famLog('Robot','Not understood',q);say(ar?AR.T.found(0,words):guess?`I'm not sure what you meant, so I searched your folders for "${words}" and found nothing. Could you put it another way?`:`I couldn't find a file for "${words}${type?' ('+type.toUpperCase()+')':''}" in your folders. Try other words or the project name.`);return}
   const top=hits.slice(0,5);famLog('Robot','Documents found',words,hits.length+' · newest '+top[0].name);
