@@ -308,10 +308,14 @@ function idxSearch_(q, type) {
     const hay = (x.name + ' ' + x.rel + ' ' + r.a.name).toLowerCase().replace(/[_\-.]/g, ' ');
     if (type && !new RegExp('\\.' + type + 'x?$', 'i').test(x.name)) return;
     if (img && !/\.(jpe?g|png|heic|webp|gif|tiff?)$/i.test(x.name)) return;
-    if (words.length && !words.every(w => hay.indexOf(w) >= 0)) return;
-    out.push(idxRow_(x, r.a));
+    // a number must match as a whole number: 202 is not 2026, 111 or 1202
+    const has = w => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(hay) : hay.indexOf(w) >= 0;
+    if (words.length && !words.every(has)) return;
+    const row = idxRow_(x, r.a), nm = x.name.toLowerCase().replace(/[_\-.]/g, ' ');
+    row.score = (words.length && new RegExp(words.map(w => w.replace(/[^a-z0-9]/g, '')).join('\\W*')).test(hay) ? 3 : 0) + (words.every(w => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(nm) : nm.indexOf(w) >= 0) ? 2 : 0);
+    out.push(row);
   });
-  return out.sort((x, y) => String(y.modified).localeCompare(String(x.modified))).slice(0, 20);
+  return out.sort((x, y) => (y.score - x.score) || String(y.modified).localeCompare(String(x.modified))).slice(0, 20);
 }
 function idxChanges_(since) { const roots = idxApps_(); return index_().filter(x => !x.folder && Date.parse(x.modified) > since).map(x => { const r = roots.find(o => under_(x.rel, o.root)); return r ? idxRow_(x, r.a) : null; }).filter(Boolean).sort((x, y) => String(y.modified).localeCompare(String(x.modified))).slice(0, 15); }
 
