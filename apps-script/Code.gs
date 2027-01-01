@@ -250,6 +250,34 @@ function index_() {
   if (stale > 0) { try { sh.deleteRows(2, stale); } catch (e) {} } // old runs at the top are cleared
   return out;
 }
+// The flow emails the list (base64 JSON between IDXSTART and IDXEND) to this account; this reads it into Files Inbox.
+function pullIndexMail() {
+  const threads = GmailApp.search('subject:"OMAR-WS-INDEX" newer_than:7d', 0, 50);
+  const latest = {};
+  threads.forEach(t => t.getMessages().forEach(m => {
+    const folder = (m.getSubject().split('|')[1] || '').trim(); if (!folder) return;
+    if (!latest[folder] || m.getDate() > latest[folder].getDate()) latest[folder] = m;
+  }));
+  const sh = inbox_(), rows = [];
+  Object.keys(latest).forEach(folder => {
+    const body = latest[folder].getPlainBody() + ' ' + latest[folder].getBody();
+    const mm = body.replace(/\s+/g, '').match(/IDXSTART([A-Za-z0-9+\/=]+)IDXEND/); if (!mm) return;
+    let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
+    const run = latest[folder].getDate().toISOString();
+    for (let i = 0; i < list.length; i += 120) rows.push([run, folder, i / 120 + 1, JSON.stringify(list.slice(i, i + 120))]);
+  });
+  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
+  threads.forEach(t => t.moveToTrash()); // keep the mailbox clean
+  if (rows.length) index_(); // clears older runs
+  const counts = Object.keys(latest).map(f => { const r = rows.filter(x => x[1] === f); const n = r.reduce((a, x) => a + JSON.parse(x[3]).length, 0); return f + ': ' + n + ' items'; });
+  writeLog_([{ t: Date.now(), section: 'Register', action: rows.length ? 'Files register refreshed' : 'Register checked, no new list', detail: counts.join(' · '), device: 'server' }]);
+  return rows.length;
+}
+function setupMailTrigger() {
+  ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'pullIndexMail').forEach(t => ScriptApp.deleteTrigger(t));
+  ScriptApp.newTrigger('pullIndexMail').timeBased().everyHours(1).create();
+  return pullIndexMail();
+}
 const indexOn_ = () => { const sh = book_().getSheetByName(INBOX); return !!sh && sh.getLastRow() > 1; };
 function idxRow_(x, app) { return { id: x.folder ? (x.rel ? x.rel + '/' : '') + x.name : x.url, drive: 'idx', name: x.name, folder: x.folder, count: null, size: 0, modified: x.modified, by: '', ext: (x.name.match(/\.(\w+)$/) || [])[1] || '', url: x.folder ? '' : x.url, where: app ? app.name : '', app: app ? app.id : '' }; }
 function idxApps_() { return folderApps_().map(a => ({ a, root: rootRel_(a) })).filter(x => x.root); }
