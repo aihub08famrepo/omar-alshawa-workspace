@@ -264,7 +264,9 @@ function pullIndexMail() {
     const mm = body.replace(/\s+/g, '').match(/IDXSTART([A-Za-z0-9+\/=]+)IDXEND/); if (!mm) return;
     let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
     const run = latest[folder].getDate().toISOString();
-    for (let i = 0; i < list.length; i += 120) rows.push([run, folder, i / 120 + 1, JSON.stringify(list.slice(i, i + 120))]);
+    let part = [], size = 2, n = 1; // keep each cell under the 50,000-character limit
+    list.forEach(x => { const j = JSON.stringify(x); if (size + j.length + 1 > 45000 && part.length) { rows.push([run, folder, n++, '[' + part.join(',') + ']']); part = []; size = 2; } part.push(j); size += j.length + 1; });
+    if (part.length) rows.push([run, folder, n, '[' + part.join(',') + ']']);
   });
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
   threads.forEach(t => t.moveToTrash()); // keep the mailbox clean
