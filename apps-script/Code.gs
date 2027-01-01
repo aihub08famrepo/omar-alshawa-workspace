@@ -302,6 +302,7 @@ function idxSearch_(q, type, limit) {
   q = String(q).replace(/\b(villa|v)\s*(\d{1,3})((?:\s+\d{1,2})+)\b/gi, (m, w, d, r) => w + ' ' + d + r.replace(/\s+/g, ''));
   let r = idxSearch1_(q, type, limit, false);
   if (!r.length) r = idxSearch1_(q, type, limit, true); // nothing with every word: keep only the villa/project number and the kind of file
+  if (!r.length && /\b(ground|gf|first|ff|upper|basement|bf|lower|roof|rooftop|terrace)\b/i.test(q)) r = idxSearch1_(q.replace(/\b(ground|gf|first|ff|upper|basement|bf|lower|roof|rooftop|terrace)( floor)?\b/gi, ' '), type, limit, true); // no file for that one floor: the plan that covers all floors
   return r;
 }
 // everyday words -> the words used in the folder and file names (Interior Renders, Architectural Renders, Floor Plan, GF/FF/BF...)
