@@ -251,9 +251,9 @@ a{color:inherit}
 <div id="chat" role="dialog" aria-label="fäm assistant" hidden><div class="hd"><span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".55" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="fs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114"/><stop offset="1" stop-color="#05070a"/></linearGradient><filter id="fg2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="um" filter="url(#fg2)"><circle cx="40" cy="9" r="4.2" fill="#eaf4ff"/><circle cx="60" cy="9" r="4.2" fill="#eaf4ff"/></g><rect x="9" y="18" width="82" height="70" rx="30" fill="url(#fh2)" stroke="#ffffff26" stroke-width="1.2"/><path d="M24 25c8-4 44-4 52 0" stroke="#ffffff2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="32" width="64" height="42" rx="19" fill="url(#fs2)" stroke="#ffffff14"/><g class="eyes" filter="url(#fg2)"><g class="eo"><rect x="33" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/><rect x="58" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/></g><g class="eh" fill="none" stroke="#eaf4ff" stroke-width="3.4" stroke-linecap="round"><path d="M32.5 52q5-6.5 10 0"/><path d="M57.5 52q5-6.5 10 0"/></g></g><g class="mw" filter="url(#fg2)"><path class="sm" d="M41 63.5q9 7 18 0" stroke="#eaf4ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g></svg></span><b>fäm assistant<small><i></i>Online · chats and finds your documents</small></b><button id="lang" type="button" class="hb" aria-label="Reply language: English. Switch to Arabic" title="Reply language">EN</button><button id="spk" type="button" class="hb" aria-pressed="false" aria-label="Read answers aloud" title="Read answers aloud">🔈</button><button id="cx" type="button" aria-label="Close assistant">×</button></div><div id="log" aria-live="polite"></div><div id="chips2"></div><form id="ask2"><button type="button" id="att" aria-label="Attach a programme or document" title="Attach a programme (Primavera PDF, Excel or CSV)">📎</button><input type="file" id="attIn" accept=".pdf,.xlsx,.xls,.csv,.xlsm" hidden><button type="button" id="mic" aria-label="Speak to the assistant" title="Speak">🎙</button><input id="q2" placeholder="Message the fäm assistant…" autocomplete="off" aria-label="Message the fäm assistant"><button>Send</button></form></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=1798833729"></script>
+<script src="config.js?v=1798833924"></script>
 <script>window.FAM_LOG_URL=window.OMAR_WS_SCRIPT_URL;window.FAM_LOG_APP="Omar AlShawa Workspace";</script>
-<script src="famlog.js?v=1798833729"></script>
+<script src="famlog.js?v=1798833924"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -415,12 +415,12 @@ else{load();addEventListener('focus',()=>{if($('form').hidden&&!confirmId)load()
 }
 </script>
 
-<script src="folders.js?v=1798833729"></script>
-<script src="kb.js?v=1798833729"></script>
-<script src="prog.js?v=1798833729"></script>
-<script src="workflow.js?v=1798833729"></script>
-<script src="ar.js?v=1798833729"></script>
-<script src="speech.js?v=1798833729"></script>
+<script src="folders.js?v=1798833924"></script>
+<script src="kb.js?v=1798833924"></script>
+<script src="prog.js?v=1798833924"></script>
+<script src="workflow.js?v=1798833924"></script>
+<script src="ar.js?v=1798833924"></script>
+<script src="speech.js?v=1798833924"></script>
 <script>
 {
 /* fäm assistant: talks from its own rules (no paid AI service) and searches Microsoft 365 after Microsoft sign-in */
@@ -459,11 +459,16 @@ if(!seen)setTimeout(()=>{if(chat.hidden){showHey(true);talk(2200);if(innerWidth<
 // ---------- chat ----------
 const AR=window.FAM_AR,WF=window.FAM_WF,FILES=window.FAM_FILES,ws=p=>window.FAM_WS.get(p);
 let vocabDone=false;
-async function loadVocab(){if(vocabDone||!window.FAM_SPEECH)return;vocabDone=true;const words=(window.FAM_APPS||[]).map(a=>a.name+' '+a.cat);
+async function loadVocab(){if(vocabDone||!window.FAM_SPEECH)return;vocabDone=true;
+  for(let k=0;k<20&&(!window.FAM_APPS||window.FAM_MS_ON===undefined);k++)await new Promise(r=>setTimeout(r,500));// wait until his apps and the register are loaded
+  const words=(window.FAM_APPS||[]).map(a=>a.name+' '+a.cat);
   if(window.FAM_MS_ON){const folders=(window.FAM_APPS||[]).filter(a=>/sharepoint\.com|onedrive\.live\.com|1drv\.ms/i.test(a.url+(a.data||'')));
-    for(const f of folders.slice(0,8)){try{const j=await ws({action:'folder',app:f.id});j.items.forEach(x=>words.push(x.name.replace(/\.\w+$/,'')));
+    // first level of every folder at once (the villa folders), so the mic knows them within a second; deeper folders after
+    const tops=await Promise.all(folders.slice(0,8).map(f=>ws({action:'folder',app:f.id}).then(j=>({f,j})).catch(()=>null)));
+    tops.forEach(x=>x&&x.j.items.forEach(i=>words.push(i.name.replace(/\.\w+$/,''))));window.FAM_SPEECH.setVocab(words);
+    for(const f of folders.slice(0,8)){try{const j=(tops.find(x=>x&&x.f===f)||{}).j||await ws({action:'folder',app:f.id});
       for(const d of j.items.filter(x=>x.folder).slice(0,20)){try{const k=await ws({action:'folder',app:f.id,drive:d.drive,item:d.id});k.items.filter(x=>x.folder).forEach(x=>words.push(x.name))}catch(e){}}}catch(e){}}}
-  window.FAM_SPEECH.setVocab(words)}
+  window.FAM_SPEECH.setVocab(words);if(!window.FAM_MS_ON)vocabDone=false}
 
 let langPref='en',speakOn=false;try{langPref=localStorage.getItem('famLang')||'en';speakOn=localStorage.getItem('famSpeak')==='1'}catch(e){}
 function speak(text){if(!speakOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[•📎🎙🔈]/g,'').slice(0,900));u.lang=AR.isAr(text)?'ar-AE':'en-GB';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
