@@ -320,7 +320,7 @@ function idxSearch1_(q, type, limit, relaxed) {
     const has = w => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(hay) : hay.indexOf(w) >= 0;
     if (words.length && !words.every(has)) return;
     const row = idxRow_(x, r.a), nm = x.name.toLowerCase().replace(/[_\-.]/g, ' ');
-    row.score = (words.length && new RegExp(words.map(w => w.replace(/[^a-z0-9]/g, '')).join('\\W*')).test(hay) ? 3 : 0) + (words.every(w => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(nm) : nm.indexOf(w) >= 0) ? 2 : 0);
+    const num = words.filter(w => /^\d+$/.test(w)); row.score = (num.length && num.every(d => new RegExp('(villa|v|project|plot|unit)\\W*' + d + '(\\D|$)').test(hay)) ? 3 : 0) + (words.every(w => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(nm) : nm.indexOf(w) >= 0) ? 2 : 0);
     out.push(row);
   });
   if (relaxed && !words.some(w => /^\d+$/.test(w)) && !img) return []; // never guess without a number or a kind of file
