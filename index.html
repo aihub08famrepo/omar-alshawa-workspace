@@ -420,6 +420,7 @@ else{load();addEventListener('focus',()=>{if($('form').hidden&&!confirmId)load()
 <script src="prog.js"></script>
 <script src="workflow.js"></script>
 <script src="ar.js"></script>
+<script src="speech.js"></script>
 <script>
 {
 /* fäm assistant: talks from its own rules (no paid AI service) and searches Microsoft 365 after Microsoft sign-in */
@@ -441,7 +442,7 @@ function place(){
 const showHey=o=>{hey.hidden=!o;if(o)place()};
 const av=()=>chat.querySelector('.av');
 const talk=ms=>{if(calm())return;bot.classList.add('tk');av()?.classList.add('tk');clearTimeout(talk.t);talk.t=setTimeout(()=>{bot.classList.remove('tk');av()?.classList.remove('tk')},ms||1800)};
-const open=o=>{if(chat.hidden===o)famLog('Robot',o?'Opened chat':'Closed chat');chat.hidden=!o;bot.setAttribute('aria-expanded',o);showHey(false);if(o){place();if(!log.children.length)greet();setTimeout(()=>$('q2').focus(),60)}};
+const open=o=>{if(chat.hidden===o)famLog('Robot',o?'Opened chat':'Closed chat');if(o)setTimeout(()=>{try{loadVocab()}catch(e){}},500);chat.hidden=!o;bot.setAttribute('aria-expanded',o);showHey(false);if(o){place();if(!log.children.length)greet();setTimeout(()=>$('q2').focus(),60)}};
 $('cx').onclick=()=>{open(false);bot.focus()};chat.addEventListener('keydown',e=>{if(e.key==='Escape'){open(false);bot.focus()}});
 $('hg').onclick=()=>open(true);$('hc2').onclick=()=>{showHey(false);try{sessionStorage.setItem('famHey','1')}catch(e){}};
 try{const p=JSON.parse(localStorage.getItem('famRobot')||'null');if(p)bot.style.cssText=`left:${Math.min(p[0],innerWidth-84)}px;top:${Math.min(p[1],innerHeight-84)}px;right:auto;bottom:auto`}catch(e){}
@@ -457,6 +458,13 @@ let seen=false;try{seen=sessionStorage.getItem('famHey')==='1'}catch(e){}
 if(!seen)setTimeout(()=>{if(chat.hidden){showHey(true);talk(2200);if(innerWidth<700)setTimeout(()=>showHey(false),9000)}},1200);
 // ---------- chat ----------
 const AR=window.FAM_AR,WF=window.FAM_WF,FILES=window.FAM_FILES,ws=p=>window.FAM_WS.get(p);
+let vocabDone=false;
+async function loadVocab(){if(vocabDone||!window.FAM_SPEECH)return;vocabDone=true;const words=(window.FAM_APPS||[]).map(a=>a.name+' '+a.cat);
+  if(window.FAM_MS_ON){const folders=(window.FAM_APPS||[]).filter(a=>/sharepoint\.com|onedrive\.live\.com|1drv\.ms/i.test(a.url+(a.data||'')));
+    for(const f of folders.slice(0,8)){try{const j=await ws({action:'folder',app:f.id});j.items.forEach(x=>words.push(x.name.replace(/\.\w+$/,'')));
+      for(const d of j.items.filter(x=>x.folder).slice(0,20)){try{const k=await ws({action:'folder',app:f.id,drive:d.drive,item:d.id});k.items.filter(x=>x.folder).forEach(x=>words.push(x.name))}catch(e){}}}catch(e){}}}
+  window.FAM_SPEECH.setVocab(words)}
+
 let langPref='en',speakOn=false;try{langPref=localStorage.getItem('famLang')||'en';speakOn=localStorage.getItem('famSpeak')==='1'}catch(e){}
 function speak(text){if(!speakOn||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(String(text).replace(/[•📎🎙🔈]/g,'').slice(0,900));u.lang=AR.isAr(text)?'ar-AE':'en-GB';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
 const say=(text,me)=>{const d=document.createElement('div');d.className=me?'me':'ai';d.textContent=text;if(AR&&AR.isAr(text)){d.dir='rtl';d.lang='ar'}log.appendChild(d);log.scrollTop=1e9;if(!me){talk(Math.min(3200,600+text.length*25));speak(text)}return d};
@@ -679,11 +687,11 @@ const spkB=$('spk');const spkSet=v=>{speakOn=v;spkB.setAttribute('aria-pressed',
 spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read aloud on':'Read aloud off')};
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('mic');
  if(!SR)mic.hidden=true;else{let rec=null;
-  mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang=langPref==='ar'?'ar-AE':'en-GB';rec.interimResults=true;rec.maxAlternatives=1;
+  mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang=langPref==='ar'?'ar-AE':'en-GB';rec.interimResults=true;rec.maxAlternatives=5;loadVocab();
    mic.classList.add('on');mic.setAttribute('aria-label','Listening… tap to stop');let final='';
-   rec.onresult=e=>{let txt='';for(const r of e.results){txt+=r[0].transcript;if(r.isFinal)final=txt}$('q2').value=txt};
+   rec.onresult=e=>{let txt='';for(const r of e.results){if(r.isFinal&&langPref!=='ar'&&window.FAM_SPEECH){const alts=[];for(let k=0;k<r.length;k++)alts.push(r[k].transcript);txt+=window.FAM_SPEECH.pick(alts)+' '}else txt+=(langPref!=='ar'&&window.FAM_SPEECH?window.FAM_SPEECH.fix(r[0].transcript):r[0].transcript)+' '}$('q2').value=txt.trim()};
    rec.onerror=e=>{if(e.error==='not-allowed')say('To speak to me, allow the microphone for this page in your browser settings.')};
-   rec.onend=()=>{mic.classList.remove('on');mic.setAttribute('aria-label','Speak to the assistant');rec=null;const v=$('q2').value.trim();if(v){famLog('Robot','Spoke',v);$('q2').value='';send(v)}};
+   rec.onend=()=>{if(langPref!=='ar'&&window.FAM_SPEECH)$('q2').value=window.FAM_SPEECH.fix($('q2').value);mic.classList.remove('on');mic.setAttribute('aria-label','Speak to the assistant');rec=null;const v=$('q2').value.trim();if(v){famLog('Robot','Spoke',v);$('q2').value='';send(v)}};
    rec.start()}}}
 // ---------- result cards ----------
 const esc=x=>String(x??'');
