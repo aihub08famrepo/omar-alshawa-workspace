@@ -689,13 +689,20 @@ setLang(langPref,true);$('lang').onclick=()=>setLang(langPref==='ar'?'en':'ar');
 const spkB=$('spk');const spkSet=v=>{speakOn=v;spkB.setAttribute('aria-pressed',v);spkB.textContent=v?'🔊':'🔈';try{localStorage.setItem('famSpeak',v?'1':'0')}catch(e){}if(!v&&window.speechSynthesis)speechSynthesis.cancel()};
 spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read aloud on':'Read aloud off')};
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('mic');
- if(!SR)mic.hidden=true;else{let rec=null;
-  mic.onclick=()=>{if(rec){rec.stop();return}rec=new SR();rec.lang=langPref==='ar'?'ar-AE':'en-GB';rec.interimResults=true;rec.maxAlternatives=5;loadVocab();
-   mic.classList.add('on');mic.setAttribute('aria-label','Listening… tap to stop');let final='';
-   rec.onresult=e=>{let txt='';for(const r of e.results){if(r.isFinal&&langPref!=='ar'&&window.FAM_SPEECH){const alts=[];for(let k=0;k<r.length;k++)alts.push(r[k].transcript);txt+=window.FAM_SPEECH.pick(alts)+' '}else txt+=(langPref!=='ar'&&window.FAM_SPEECH?window.FAM_SPEECH.fix(r[0].transcript):r[0].transcript)+' '}$('q2').value=txt.trim()};
-   rec.onerror=e=>{if(e.error==='not-allowed')say('To speak to me, allow the microphone for this page in your browser settings.')};
-   rec.onend=()=>{if(langPref!=='ar'&&window.FAM_SPEECH)$('q2').value=window.FAM_SPEECH.fix($('q2').value);mic.classList.remove('on');mic.setAttribute('aria-label','Speak to the assistant');rec=null;const v=$('q2').value.trim();if(v){famLog('Robot','Spoke',v);$('q2').value='';send(v)}};
-   rec.start()}}}
+ if(!SR)mic.hidden=true;else{let rec=null,on=false,kept='',idle=null;
+  // tap once: keeps listening until he taps again (Chrome pauses after silence, so it restarts by itself); tap again: sends what he said
+  const fx=s=>langPref!=='ar'&&window.FAM_SPEECH?window.FAM_SPEECH.fix(s):s;
+  const quiet=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(on)stopMic()},180000)};// safety: 3 minutes of silence switches it off
+  const stopMic=()=>{on=false;clearTimeout(idle);if(rec)rec.stop();else finish()};
+  const finish=()=>{mic.classList.remove('on');mic.setAttribute('aria-label','Speak to the assistant');const v=fx(($('q2').value||'').trim());kept='';$('q2').value='';if(v){famLog('Robot','Spoke',v);send(v)}};
+  const listen=()=>{rec=new SR();rec.lang=langPref==='ar'?'ar-AE':'en-GB';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=5;
+   rec.onresult=e=>{quiet();let txt='';for(const r of e.results){if(r.isFinal&&langPref!=='ar'&&window.FAM_SPEECH){const alts=[];for(let k=0;k<r.length;k++)alts.push(r[k].transcript);txt+=window.FAM_SPEECH.pick(alts)+' '}else txt+=fx(r[0].transcript)+' '}$('q2').value=(kept+' '+txt).replace(/\s+/g,' ').trim()};
+   rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){on=false;say('To speak to me, allow the microphone for this page in your browser settings.')}};
+   rec.onend=()=>{rec=null;if(on){kept=fx($('q2').value.trim());setTimeout(()=>{if(on)try{listen()}catch(e){stopMic()}},150)}else finish()};
+   rec.start()};
+  mic.onclick=()=>{if(on){stopMic();return}on=true;kept=$('q2').value.trim();loadVocab();quiet();
+   mic.classList.add('on');mic.setAttribute('aria-label','Listening… tap to stop and send');famLog('Robot','Microphone on','');
+   try{listen()}catch(e){on=false;mic.classList.remove('on')}}}}
 // ---------- result cards ----------
 const esc=x=>String(x??'');
 function cards(items){const w=document.createElement('div');w.className='fc';w.addEventListener('click',e=>{const a=e.target.closest('a');if(a)famLog('Robot','Opened from chat',a.closest('.fc > *')?.querySelector('b,strong,h4')?.textContent||a.textContent,a.href)});
