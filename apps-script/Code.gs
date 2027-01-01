@@ -260,8 +260,8 @@ function pullIndexMail() {
   }));
   const sh = inbox_(), rows = [];
   Object.keys(latest).forEach(folder => {
-    const body = latest[folder].getPlainBody() + ' ' + latest[folder].getBody();
-    const mm = body.replace(/\s+/g, '').match(/IDXSTART([A-Za-z0-9+\/=]+)IDXEND/); if (!mm) return;
+    const rx = /IDXSTART([A-Za-z0-9+\/=]+?)IDXEND/;
+    const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || latest[folder].getBody().replace(/\s+/g, '').match(rx); if (!mm) return;
     let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
     const run = latest[folder].getDate().toISOString();
     let part = [], size = 2, n = 1; // keep each cell under the 50,000-character limit
