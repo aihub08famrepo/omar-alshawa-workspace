@@ -507,7 +507,7 @@ addEventListener('fam:newapps',e=>{newApps=e.detail||[];famLog('Robot','Noticed 
   else showNewApps()});
 window.FAM_ASK=q=>{open(true);setTimeout(()=>send(q),log.children.length?0:900)};
 const pick=a=>a[Math.floor(Math.random()*a.length)];
-const STOP=/\b(please|pls|can|could|would|you|u|me|i|my|the|a|an|for|to|of|find|search|look|looking|get|send|give|show|share|need|want|where|is|are|was|latest|last|recent|newest|file|files|document|documents|doc|docs|copy|version|that|this|it|on|in|from|about|with|and|of|kindly|hey|hi|fäm|fam assistant)\b/g;
+const STOP=/\b(hello|we|us|all|every|everything|giving|gave|please|pls|can|could|would|you|u|me|i|my|the|a|an|for|to|of|find|search|look|looking|get|send|give|show|share|need|want|where|is|are|was|latest|last|recent|newest|file|files|document|documents|doc|docs|copy|version|that|this|it|on|in|from|about|with|and|of|kindly|hey|hi|fäm|fam assistant)\b/g;
 const clean=t=>t.replace(/[?!.,"'“”]/g,' ').replace(STOP,' ').replace(/\s+/g,' ').trim();
 const ftype=t=>/\bpdf\b/.test(t)?'pdf':/\b(word|docx?)\b/.test(t)?'docx':/\b(excel|xlsx?|sheet|spreadsheet)\b/.test(t)?'xlsx':/\b(powerpoint|pptx?|presentation|deck|slides)\b/.test(t)?'pptx':/\b(dwg|cad|autocad)\b/.test(t)?'dwg':'';
 const DOCW=/\b(document|file|pdf|drawing|dwg|contract|agreement|report|transmittal|letter|invoice|quotation|quote|proposal|brochure|boq|schedule|approval|noc|permit|submittal|minutes|mom|presentation|deck|sheet|excel|word|plan|layout|render|photo|photos|certificate|warranty|handover|o&m|manual|spec|specification|tender|lpo|po|rfi|ncr|mir|maf|sir|cv|form|policy|register|log)\b/;
@@ -534,7 +534,7 @@ const RECENTW=/\b(recent (documents?|files?)|what did i open|last (document|file
 const BRIEFW=/\b(morning brief|my brief|daily brief|what'?s new( today)?|any updates?|today'?s summary|summary of today)\b/;
 const PROCW=/\b(rfis?|submittals?)\b/;
 async function send(q){
-  q=(q||'').trim();if(!q)return;say(q,true);famLog('Robot','Asked',q);$('chips2').innerHTML='';const t=q.toLowerCase();
+  q=(q||'').trim();if(!q)return;if(window.__micReset)window.__micReset();say(q,true);famLog('Robot','Asked',q);$('chips2').innerHTML='';const t=q.toLowerCase();
   if(AR&&AR.isAr(q)){await arabic(q);return}
   if(t==='not now'){say('Okay. Ask me any time.');chips(HOME);return}
   if(t==='find a document'){say('Of course. Which document do you need? Tell me the name, the project or a few words from it, for example "Villa 202 handover pack" or "marketing brochure PDF".');return}
@@ -693,8 +693,10 @@ spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read 
   // tap once: keeps listening until he taps again (Chrome pauses after silence, so it restarts by itself); tap again: sends what he said
   const fx=s=>langPref!=='ar'&&window.FAM_SPEECH?window.FAM_SPEECH.fix(s):s;
   const quiet=()=>{clearTimeout(idle);idle=setTimeout(()=>{if(on)stopMic()},180000)};// safety: 3 minutes of silence switches it off
+  let drop=false;
   const stopMic=()=>{on=false;clearTimeout(idle);if(rec)rec.stop();else finish()};
-  const finish=()=>{mic.classList.remove('on');mic.setAttribute('aria-label','Speak to the assistant');const v=fx(($('q2').value||'').trim());kept='';$('q2').value='';if(v){famLog('Robot','Spoke',v);send(v)}};
+  window.__micReset=()=>{if(!on)return;drop=true;on=false;clearTimeout(idle);kept='';if(rec)rec.stop();else{drop=false;mic.classList.remove('on')}};
+  const finish=()=>{mic.classList.remove('on');if(drop){drop=false;kept='';mic.setAttribute('aria-label','Speak to the assistant');return}mic.setAttribute('aria-label','Speak to the assistant');const v=fx(($('q2').value||'').trim());kept='';$('q2').value='';if(v){famLog('Robot','Spoke',v);send(v)}};
   const listen=()=>{rec=new SR();rec.lang=langPref==='ar'?'ar-AE':'en-GB';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=5;
    rec.onresult=e=>{quiet();let txt='';for(const r of e.results){if(r.isFinal&&langPref!=='ar'&&window.FAM_SPEECH){const alts=[];for(let k=0;k<r.length;k++)alts.push(r[k].transcript);txt+=window.FAM_SPEECH.pick(alts)+' '}else txt+=fx(r[0].transcript)+' '}$('q2').value=(kept+' '+txt).replace(/\s+/g,' ').trim()};
    rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){on=false;say('To speak to me, allow the microphone for this page in your browser settings.')}};
@@ -734,7 +736,7 @@ const folder=u=>{try{const p=decodeURIComponent(new URL(u).pathname).split('/');
 async function searchFiles(q,t,guess,ar,strict){famLog('Robot','Searched documents',q);
   const words=ar?t:clean(t),type=ar?'':ftype(t);if(!words&&!type){say('Which document do you need? Give me a few words from its name, the project or the type.');return}
   const T=typing();let j=null,err='';
-  if(window.FAM_MS_ON){try{j=await ws({action:'search',q:words||type,type})}catch(e){err=e.message}}else err='not connected';T.remove();
+  const wantAll=/\b(all|every|everything)\b/i.test(t);if(window.FAM_MS_ON){try{j=await ws({action:'search',q:words||type,type,limit:300})}catch(e){err=e.message}}else err='not connected';T.remove();
   if(!j&&(/not connected/i.test(err)||!window.FAM_MS_ON)){
     // not connected yet: point him to the folder that fits
     const ws_=(ar?t:(words+' '+type)).toLowerCase().split(/\s+/).filter(w=>w.length>2).map(w=>w.replace(/s$/,''));
@@ -749,9 +751,11 @@ async function searchFiles(q,t,guess,ar,strict){famLog('Robot','Searched documen
   let hits=j.items;if(words)window.__lastQ=words;
   if(strict&&words){const num=words.match(/\d+/g)||[];hits=hits.filter(h=>{const n=h.name.toLowerCase(),w=(h.where||'').toLowerCase()+' '+n;return num.every(d=>new RegExp('(^|\\D)'+d+'(\\D|$)').test(w))&&(h.score==null||h.score>=3||num.every(d=>new RegExp('(^|\\D)'+d+'(\\D|$)').test(n)))})}
   if(!hits.length){if(guess)famLog('Robot','Not understood',q);say(ar?AR.T.found(0,words):guess?`I'm not sure what you meant, so I searched your folders for "${words}" and found nothing. Could you put it another way?`:`I couldn't find a file for "${words}${type?' ('+type.toUpperCase()+')':''}" in your folders. Try other words or the project name.`);return}
-  const top=hits.slice(0,5);famLog('Robot','Documents found',words,hits.length+' · newest '+top[0].name);
-  const d=say(ar?AR.T.found(hits.length,words):top.length===1?`Here it is, Omar: ${top[0].name}, in ${top[0].where}.`:`I found ${hits.length>top.length?hits.length+' files':top.length+' files'} for "${words}". The newest is ${top[0].name}, from ${day(top[0].modified)}, in ${top[0].where}.`);
-  d.appendChild(cards(top.map(fileItem)));}
+  const top=wantAll?hits:hits.slice(0,5);famLog('Robot','Documents found',words,hits.length+' · newest '+top[0].name+(wantAll?' · showed all':''));
+  const d=say(ar?AR.T.found(hits.length,words):wantAll&&hits.length>1?`Here are all ${hits.length} files for "${words}", newest first.`:top.length===1?`Here it is, Omar: ${top[0].name}, in ${top[0].where}.`:`I found ${hits.length>top.length?hits.length+' files':top.length+' files'} for "${words}". The newest is ${top[0].name}, from ${day(top[0].modified)}, in ${top[0].where}.`);
+  d.appendChild(cards(top.map(fileItem)));
+  if(hits.length>top.length){const b=document.createElement('button');b.className='chip';b.style.marginTop='8px';b.textContent=`Show all ${hits.length}`;
+    b.onclick=()=>{b.remove();famLog('Robot','Showed all files',words,hits.length);d.appendChild(cards(hits.slice(top.length).map(fileItem)))};d.appendChild(b)}}
 async function searchMail(q,t){famLog('Robot','Searched emails',q);
   if(!MS_ID||!(await token())){signInCard(q);return}
   const from=(t.match(/\bfrom\s+([a-z.@\s]+?)(?:\s+(?:about|regarding|re|on|with)\b|$)/)||[])[1];

@@ -65,8 +65,10 @@
   const COMMON = new Set('the a an and or of for to in on at by with from is are was were be been it this that these those i you me my your our we he she they them his her its can could would should will shall may might must do does did have has had not no yes please send give show find get open need want look what where when which who why how all any some more most other into about than then there here just also only very photo photos picture pictures file files document documents folder latest new old last first next today tomorrow week month year good morning evening afternoon hello hi thanks thank email emails report reports drawing drawings plan plans'.split(' '));
   const sdx = w => { const s = w.toLowerCase().replace(/[^a-z]/g, ''); if (!s) return ''; const m = { b: 1, f: 1, p: 1, v: 1, c: 2, g: 2, j: 2, k: 2, q: 2, s: 2, x: 2, z: 2, d: 3, t: 3, l: 4, m: 5, n: 5, r: 6 }; let o = s[0], last = m[s[0]] || 0; for (const ch of s.slice(1)) { const c = m[ch] || 0; if (c && c !== last) o += c; if (ch !== 'h' && ch !== 'w') last = c; } return (o + '000').slice(0, 4); };
   const dist = (a, b) => { a = a.toLowerCase(); b = b.toLowerCase(); const d = Array.from({ length: a.length + 1 }, (_, i) => [i]); for (let j = 1; j <= b.length; j++) d[0][j] = j; for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1)); return d[a.length][b.length]; };
+  let villas = [];
   function setVocab(words) {
     const seen = new Set(); vocab = [];
+    villas = [...new Set((words || []).join(' ').match(/villa\s*\d{2,4}/gi) || [])].map(v => v.replace(/\D/g, ''));
     (words || []).forEach(w => String(w).split(/[\s/_\-().,&+]+/).forEach(t => { if (t.length >= 4 && /[a-z]/i.test(t) && !/^\d+$/.test(t) && !COMMON.has(t.toLowerCase()) && !seen.has(t.toLowerCase())) { seen.add(t.toLowerCase()); vocab.push({ w: t, s: sdx(t) }); } }));
   }
   function fuzzy(text) {
@@ -82,7 +84,12 @@
   function fix(text) {
     let t = ' ' + String(text || '') + ' ';
     for (const [re, to] of RULES) t = t.replace(re, to);
+    t = t.replace(/\b(villa\s+(?:to|too|two|2)\s+)(?:auto|otto|oto)\b/gi, '$1oh two'); // "villa two-oh-two" heard as "villa to auto"
+    t = t.replace(/\b(villa\s+)(?:to|too)\s+(?=(?:oh|o|zero|one|two|three|four|five|six|seven|eight|nine|\d)\b)/gi, '$1two '); // "villa to oh two"
+    t = t.replace(/\b(villa\s+)(?:to|too|two)\s+(?=photos?\b|pictures?\b|renders?\b)/gi, '$12 '); // "villa to photo": the number got swallowed, matched to his villas below
     t = numbersAfter(t);
+    t = t.replace(/\b(villa)\s+(\d{1,3})((?:\s+\d{1,2})+)\b/gi, (a, w, d, rest) => { const n = d + rest.replace(/\s+/g, ''); return n.length <= 4 ? w + ' ' + n : a; }); // "villa 20 2" -> "villa 202"
+    t = t.replace(/\b(villa)\s+(\d{1,3})\b/gi, (a, w, d) => { if (!villas.length || villas.includes(d)) return a; const m = villas.filter(v => v.startsWith(d)); return m.length === 1 ? w + ' ' + m[0] : a; }); // "villa 20" -> the one villa number he has that starts with 20
     t = fuzzy(t);
     t = t.replace(/\bvilla\b/g, 'Villa').replace(/\s+/g, ' ').trim();
     return t;
