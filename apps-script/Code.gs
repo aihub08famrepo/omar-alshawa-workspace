@@ -298,10 +298,18 @@ function idxList_(appId, relPath) {
   here.slice(root.length).split('/').filter(Boolean).forEach((nm, k, arr) => crumbs.push({ name: nm, drive: 'idx', id: root + '/' + arr.slice(0, k + 1).join('/') }));
   return { folder: a.name, crumbs, items: items.sort((x, y) => (y.folder - x.folder) || x.name.localeCompare(y.name)) };
 }
-function idxSearch_(q, type) {
+function idxSearch_(q, type, limit) {
+  q = String(q).replace(/\b(villa|v)\s*(\d{1,3})((?:\s+\d{1,2})+)\b/gi, (m, w, d, r) => w + ' ' + d + r.replace(/\s+/g, ''));
+  let r = idxSearch1_(q, type, limit, false);
+  if (!r.length) r = idxSearch1_(q, type, limit, true); // nothing with every word: keep only the villa/project number and the kind of file
+  return r;
+}
+function idxSearch1_(q, type, limit, relaxed) {
   let img = false;
   const words = String(q).toLowerCase().split(/\s+/).filter(w => w.length > 1).map(w => w.replace(/s$/, ''))
-    .filter(w => { if (/^(photo|picture|pic|image|img|render)$/.test(w)) { img = true; return false; } return !/^(of|the|me|give|send|all|my|our|some|for|and|any|latest|new|file|document|please)$/.test(w); });
+    .filter(w => { if (/^(photo|picture|pic|image|img|render)$/.test(w)) { img = true; return false; } return !/^(of|the|me|give|send|all|every|everything|my|our|some|for|and|any|latest|new|file|document|please|hello|hi|hey|need|want|can|could|you|we|us|i|a|an|to|is|are|show|get|find|share|giving|gave|us|that|this|from|in|inside|folder|only|just|kindly|omar|mr|nos|no)$/.test(w); })
+    .filter((w, i, a) => a.indexOf(w) === i)
+    .filter(w => !relaxed || /^\d+$/.test(w) || /^(villa|project|plot|unit|brochure|render|pdf)$/.test(w));
   const roots = idxApps_(), out = [];
   index_().forEach(x => {
     if (x.folder) return; const r = roots.find(o => under_(x.rel, o.root)); if (!r) return;
@@ -315,7 +323,8 @@ function idxSearch_(q, type) {
     row.score = (words.length && new RegExp(words.map(w => w.replace(/[^a-z0-9]/g, '')).join('\\W*')).test(hay) ? 3 : 0) + (words.every(w => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(nm) : nm.indexOf(w) >= 0) ? 2 : 0);
     out.push(row);
   });
-  return out.sort((x, y) => (y.score - x.score) || String(y.modified).localeCompare(String(x.modified))).slice(0, 20);
+  if (relaxed && !words.some(w => /^\d+$/.test(w)) && !img) return []; // never guess without a number or a kind of file
+  return out.sort((x, y) => (y.score - x.score) || String(y.modified).localeCompare(String(x.modified))).slice(0, limit || 20);
 }
 function idxChanges_(since) { const roots = idxApps_(); return index_().filter(x => !x.folder && Date.parse(x.modified) > since).map(x => { const r = roots.find(o => under_(x.rel, o.root)); return r ? idxRow_(x, r.a) : null; }).filter(Boolean).sort((x, y) => String(y.modified).localeCompare(String(x.modified))).slice(0, 15); }
 
@@ -409,7 +418,7 @@ function doGet(e) {
       case 'connect': return connectPage_(p.pin);
       case 'procoreconnect': return procoreConnect_(p.pin);
       case 'folder': return out_(Object.assign({ ok: true }, msConnected_() ? listFolder_(p.app, p.drive, p.item) : idxList_(p.app, p.item)));
-      case 'search': { const q = String(p.q || '').slice(0, 120), ty = String(p.type || '').replace(/\W/g, ''); return out_({ ok: true, items: msConnected_() ? search_(q, ty) : idxSearch_(q, ty) }); }
+      case 'search': { const q = String(p.q || '').slice(0, 120), ty = String(p.type || '').replace(/\W/g, ''); return out_({ ok: true, items: msConnected_() ? search_(q, ty) : idxSearch_(q, ty, Math.min(+p.limit || 20, 300)) }); }
       case 'file': return out_(Object.assign({ ok: true }, file_(p.drive, p.item, p.how)));
       case 'peek': return out_(Object.assign({ ok: true }, peek_(p.app)));
       case 'recent': return out_({ ok: true, items: recent_() });
