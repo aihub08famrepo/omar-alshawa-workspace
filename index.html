@@ -546,6 +546,9 @@ async function send(q){
   if(/^(reply|speak|answer|talk) (in|to me in) english|^english$/.test(t)){setLang('en');say('Sure, English it is.');return}
   const T=typing();await new Promise(r=>setTimeout(r,calm()?0:420));T.remove();
   if(/^(sign ?out|log ?out)\b/.test(t)){await signOut();return}
+  // he says the results were wrong: apologise and show only files that match exactly
+  if(window.__lastQ&&/\b(other|wrong|different|not (what|the one)|did ?n.?t (ask|request|want)|didn.?t (ask|request|want)|not request|i said|only)\b/.test(t)&&/\b(project|villa|file|photo|result|giving|gave|show|sent|send|request|ask)/.test(t)){
+    famLog('Robot','Corrected by Omar',q,window.__lastQ);say(`Sorry, Omar. Here are only the files that match "${window.__lastQ}" exactly:`);await searchFiles(window.__lastQ,window.__lastQ,false,false,true);return}
   const KB=window.FAM_KB,r=KB?KB.answer(q,{apps:window.FAM_APPS||[]}):null;
   if(r&&r.id==='calc'){say(r.text);return}
   // follow-up questions about the programme he just sent
@@ -721,7 +724,7 @@ async function download(path,name,btn){famLog('Robot',/format=pdf/.test(path)?'D
   catch(e){btn.textContent=t;btn.disabled=false;say("I couldn't download that one. Please use Open instead.")}}
 const day=d=>d?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dubai'}).format(new Date(d)):'';
 const folder=u=>{try{const p=decodeURIComponent(new URL(u).pathname).split('/');return p.slice(-3,-1).join(' / ')}catch(e){return ''}};
-async function searchFiles(q,t,guess,ar){famLog('Robot','Searched documents',q);
+async function searchFiles(q,t,guess,ar,strict){famLog('Robot','Searched documents',q);
   const words=ar?t:clean(t),type=ar?'':ftype(t);if(!words&&!type){say('Which document do you need? Give me a few words from its name, the project or the type.');return}
   const T=typing();let j=null,err='';
   if(window.FAM_MS_ON){try{j=await ws({action:'search',q:words||type,type})}catch(e){err=e.message}}else err='not connected';T.remove();
@@ -736,7 +739,8 @@ async function searchFiles(q,t,guess,ar){famLog('Robot','Searched documents',q);
     const d=say(ar?`لا أستطيع البحث داخل الملفات بعد، لكن هذا هو المجلد المناسب، يفتح في OneDrive:`:fit.length?`I can't search inside your files yet, but this is the folder for that. It opens in OneDrive:`:`I can't search inside your files yet. Your folders open in OneDrive:`);
     d.appendChild(cards(list.slice(0,3).map(f=>({title:f.name,detail:f.desc||f.cat,url:f.url}))));return}
   if(!j){say('Something went wrong while searching. Please try again in a moment.');return}
-  const hits=j.items;
+  let hits=j.items;if(words)window.__lastQ=words;
+  if(strict&&words){const num=words.match(/\d+/g)||[];hits=hits.filter(h=>{const n=h.name.toLowerCase(),w=(h.where||'').toLowerCase()+' '+n;return num.every(d=>new RegExp('(^|\\D)'+d+'(\\D|$)').test(w))&&(h.score==null||h.score>=3||num.every(d=>new RegExp('(^|\\D)'+d+'(\\D|$)').test(n)))})}
   if(!hits.length){if(guess)famLog('Robot','Not understood',q);say(ar?AR.T.found(0,words):guess?`I'm not sure what you meant, so I searched your folders for "${words}" and found nothing. Could you put it another way?`:`I couldn't find a file for "${words}${type?' ('+type.toUpperCase()+')':''}" in your folders. Try other words or the project name.`);return}
   const top=hits.slice(0,5);famLog('Robot','Documents found',words,hits.length+' · newest '+top[0].name);
   const d=say(ar?AR.T.found(hits.length,words):top.length===1?`Here it is, Omar: ${top[0].name}, in ${top[0].where}.`:`I found ${hits.length>top.length?hits.length+' files':top.length+' files'} for "${words}". The newest is ${top[0].name}, from ${day(top[0].modified)}, in ${top[0].where}.`);
