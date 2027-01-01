@@ -251,9 +251,9 @@ a{color:inherit}
 <div id="chat" role="dialog" aria-label="fäm assistant" hidden><div class="hd"><span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".55" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="fs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114"/><stop offset="1" stop-color="#05070a"/></linearGradient><filter id="fg2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="um" filter="url(#fg2)"><circle cx="40" cy="9" r="4.2" fill="#eaf4ff"/><circle cx="60" cy="9" r="4.2" fill="#eaf4ff"/></g><rect x="9" y="18" width="82" height="70" rx="30" fill="url(#fh2)" stroke="#ffffff26" stroke-width="1.2"/><path d="M24 25c8-4 44-4 52 0" stroke="#ffffff2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="32" width="64" height="42" rx="19" fill="url(#fs2)" stroke="#ffffff14"/><g class="eyes" filter="url(#fg2)"><g class="eo"><rect x="33" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/><rect x="58" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/></g><g class="eh" fill="none" stroke="#eaf4ff" stroke-width="3.4" stroke-linecap="round"><path d="M32.5 52q5-6.5 10 0"/><path d="M57.5 52q5-6.5 10 0"/></g></g><g class="mw" filter="url(#fg2)"><path class="sm" d="M41 63.5q9 7 18 0" stroke="#eaf4ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g></svg></span><b>fäm assistant<small><i></i>Online · chats and finds your documents</small></b><button id="lang" type="button" class="hb" aria-label="Reply language: English. Switch to Arabic" title="Reply language">EN</button><button id="spk" type="button" class="hb" aria-pressed="false" aria-label="Read answers aloud" title="Read answers aloud">🔈</button><button id="cx" type="button" aria-label="Close assistant">×</button></div><div id="log" aria-live="polite"></div><div id="chips2"></div><form id="ask2"><button type="button" id="att" aria-label="Attach a programme or document" title="Attach a programme (Primavera PDF, Excel or CSV)">📎</button><input type="file" id="attIn" accept=".pdf,.xlsx,.xls,.csv,.xlsm" hidden><button type="button" id="mic" aria-label="Speak to the assistant" title="Speak">🎙</button><input id="q2" placeholder="Message the fäm assistant…" autocomplete="off" aria-label="Message the fäm assistant"><button>Send</button></form></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=1798833432"></script>
+<script src="config.js?v=1798833729"></script>
 <script>window.FAM_LOG_URL=window.OMAR_WS_SCRIPT_URL;window.FAM_LOG_APP="Omar AlShawa Workspace";</script>
-<script src="famlog.js?v=1798833432"></script>
+<script src="famlog.js?v=1798833729"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -415,12 +415,12 @@ else{load();addEventListener('focus',()=>{if($('form').hidden&&!confirmId)load()
 }
 </script>
 
-<script src="folders.js?v=1798833432"></script>
-<script src="kb.js?v=1798833432"></script>
-<script src="prog.js?v=1798833432"></script>
-<script src="workflow.js?v=1798833432"></script>
-<script src="ar.js?v=1798833432"></script>
-<script src="speech.js?v=1798833432"></script>
+<script src="folders.js?v=1798833729"></script>
+<script src="kb.js?v=1798833729"></script>
+<script src="prog.js?v=1798833729"></script>
+<script src="workflow.js?v=1798833729"></script>
+<script src="ar.js?v=1798833729"></script>
+<script src="speech.js?v=1798833729"></script>
 <script>
 {
 /* fäm assistant: talks from its own rules (no paid AI service) and searches Microsoft 365 after Microsoft sign-in */
@@ -733,7 +733,12 @@ async function download(path,name,btn){famLog('Robot',/format=pdf/.test(path)?'D
   catch(e){btn.textContent=t;btn.disabled=false;say("I couldn't download that one. Please use Open instead.")}}
 const day=d=>d?new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Asia/Dubai'}).format(new Date(d)):'';
 const folder=u=>{try{const p=decodeURIComponent(new URL(u).pathname).split('/');return p.slice(-3,-1).join(' / ')}catch(e){return ''}};
-async function searchFiles(q,t,guess,ar,strict){famLog('Robot','Searched documents',q);
+async function searchFiles(q,t,guess,ar,strict){t=String(t);famLog('Robot','Searched documents',q);
+  // "at least 5", "give me 5 photos", "10 nos" is how many he wants, not part of a file name
+  let want=0;if(!ar){const NW={two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,twenty:20},nv=n=>NW[n.toLowerCase()]||+n;
+    t=t.replace(/\b(?:at ?least|atleast|minimum|min|only|just|top|first|around|about)\s+(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|twenty)\b(?:\s*(?:nos?\.?|pcs|pieces|of (?:it|them|those)))?/i,(m,n)=>{want=nv(n);return ' '});
+    if(!want)t=t.replace(/\b(\d{1,2})\s*(?:nos?\.?|pcs|pieces)(?=\s|$)/i,(m,n)=>{want=+n;return ' '});
+    if(!want)t=t.replace(/(^|[^\w])(?!(?:villa|v)\s)(\d{1,2}|two|three|four|five|six|seven|eight|nine|ten|twenty)\s*(?:nos?\.?|pcs|pieces)?\s+(?=(?:(?:of\s+)?(?:the\s+)?(?:villa\s+\d{3,4}\s+)?)(?:photos?|pictures?|pics?|images?|renders?)\b)/i,(m,a,n)=>{if(/villa\s*$/i.test(t.slice(0,t.indexOf(m)+a.length)))return m;want=nv(n);return a+' '})}
   const words=ar?t:clean(t),type=ar?'':ftype(t);if(!words&&!type){say('Which document do you need? Give me a few words from its name, the project or the type.');return}
   const T=typing();let j=null,err='';
   const wantAll=/\b(all|every|everything)\b/i.test(t);if(window.FAM_MS_ON){try{j=await ws({action:'search',q:words||type,type,limit:300})}catch(e){err=e.message}}else err='not connected';T.remove();
@@ -751,7 +756,7 @@ async function searchFiles(q,t,guess,ar,strict){famLog('Robot','Searched documen
   let hits=j.items;if(words)window.__lastQ=words;
   if(strict&&words){const num=words.match(/\d+/g)||[];hits=hits.filter(h=>{const n=h.name.toLowerCase(),w=(h.where||'').toLowerCase()+' '+n;return num.every(d=>new RegExp('(^|\\D)'+d+'(\\D|$)').test(w))&&(h.score==null||h.score>=3||num.every(d=>new RegExp('(^|\\D)'+d+'(\\D|$)').test(n)))})}
   if(!hits.length){if(guess)famLog('Robot','Not understood',q);say(ar?AR.T.found(0,words):guess?`I'm not sure what you meant, so I searched your folders for "${words}" and found nothing. Could you put it another way?`:`I couldn't find a file for "${words}${type?' ('+type.toUpperCase()+')':''}" in your folders. Try other words or the project name.`);return}
-  const top=wantAll?hits:hits.slice(0,5);famLog('Robot','Documents found',words,hits.length+' · newest '+top[0].name+(wantAll?' · showed all':''));
+  const top=wantAll?hits:hits.slice(0,Math.max(5,want||0));famLog('Robot','Documents found',words,hits.length+' · newest '+top[0].name+(wantAll?' · showed all':''));
   const d=say(ar?AR.T.found(hits.length,words):wantAll&&hits.length>1?`Here are all ${hits.length} files for "${words}", newest first.`:top.length===1?`Here it is, Omar: ${top[0].name}, in ${top[0].where}.`:`I found ${hits.length>top.length?hits.length+' files':top.length+' files'} for "${words}". The newest is ${top[0].name}, from ${day(top[0].modified)}, in ${top[0].where}.`);
   d.appendChild(cards(top.map(fileItem)));
   if(hits.length>top.length){const b=document.createElement('button');b.className='chip';b.style.marginTop='8px';b.textContent=`Show all ${hits.length}`;

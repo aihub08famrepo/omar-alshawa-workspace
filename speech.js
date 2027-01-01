@@ -90,6 +90,14 @@
     t = numbersAfter(t);
     t = t.replace(/\b(villa)\s+(\d{1,3})((?:\s+\d{1,2})+)\b/gi, (a, w, d, rest) => { const n = d + rest.replace(/\s+/g, ''); return n.length <= 4 ? w + ' ' + n : a; }); // "villa 20 2" -> "villa 202"
     t = t.replace(/\b(villa)\s+(\d{1,3})\b/gi, (a, w, d) => { if (!villas.length || villas.includes(d)) return a; const m = villas.filter(v => v.startsWith(d)); return m.length === 1 ? w + ' ' + m[0] : a; }); // "villa 20" -> the one villa number he has that starts with 20
+    // one of his villa numbers said without a clear "villa" before it: "jealous 606", "Bella's 606", "I need 606 photos"
+    if (villas.length) t = t.replace(/(\b[A-Za-z']+\s+)?\b(\d{3,4})\b/g, (m, w, d) => {
+      if (!villas.includes(d)) return m;
+      const wd = (w || '').trim().toLowerCase().replace(/'s$/, '');
+      if (/^(villa|project|plot|unit|building|room|rev|phase|block|v)$/.test(wd)) return m;
+      if (wd && !COMMON.has(wd) && !/^\d/.test(wd)) return 'Villa ' + d; // misheard word in place of "villa"
+      return (w || '') + 'Villa ' + d;
+    });
     t = fuzzy(t);
     t = t.replace(/\bvilla\b/g, 'Villa').replace(/\s+/g, ' ').trim();
     return t;
