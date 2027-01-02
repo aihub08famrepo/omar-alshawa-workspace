@@ -316,6 +316,7 @@ const CONCEPTS_ = [
   [/^(marketing|advert|advertising|social|instagram|post)$/, ['marketing']],
   [/^(snag|snagging|defect|punch|issue)$/, ['snag', 'defect', 'punch']],
   [/^(model|maquette|mockup)$/, ['model']],
+  [/^(twin|twins)$/, ['twin', '222', '444']], // the Twin Villas are villas 222 and 444
   [/^(3d|cgi|visual|visualisation|visualization|rendering|rendered|perspective|view)$/, ['render']]
 ];
 const ROOMS_ = /^(living|bedroom|master|kitchen|majlis|lobby|bathroom|toilet|dining|pool|gym|cinema|stair|staircase|entrance|hall|office|kid|guest|dressing|laundry|maid|garden)$/;
@@ -337,7 +338,7 @@ function idxSearch1_(q, type, limit, relaxed) {
     if (vid && !/\.(mp4|mov|m4v|avi|wmv|webm)$/i.test(x.name)) return;
     // a number must match as a whole number: 202 is not 2026, 111 or 1202
     const own = (x.name + ' ' + x.rel).toLowerCase().replace(/[_\-.]/g, ' '); // the folder card's own name ("Projects Marketing Materials") must not count as "materials"
-    const hasIn = (h, w) => /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(h) : alts(w) ? alts(w).some(a => hasAlt_(h === hay ? own : h, a)) : h.indexOf(w) >= 0;
+    const hasIn = (h, w) => (w === '222' || w === '444') ? (new RegExp('(^|\\D)' + w + '(\\D|$)').test(h) || /twin/.test(h)) : /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(h) : alts(w) ? alts(w).some(a => hasAlt_(h === hay ? own : h, a)) : h.indexOf(w) >= 0;
     const has = w => hasIn(hay, w);
     if (words.length && !words.every(has)) return;
     const row = idxRow_(x, r.a), nm = x.name.toLowerCase().replace(/[_\-.]/g, ' ');
