@@ -261,7 +261,7 @@ function pullIndexMail() {
   const sh = inbox_(), rows = [];
   Object.keys(latest).forEach(folder => {
     const rx = /IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/; // the end marker is optional
-    const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || latest[folder].getBody().replace(/<[^>]*>/g, '').replace(/\s+/g, '').match(rx); if (!mm) return;
+    const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || htmlText_(latest[folder].getBody()).match(rx); if (!mm) return;
     let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
     if (list && !Array.isArray(list)) list = flatTree_(list, folder); // the full folder tree (every level) from the SharePoint request
     const run = latest[folder].getDate().toISOString();
@@ -275,6 +275,23 @@ function pullIndexMail() {
   const counts = Object.keys(latest).map(f => { const r = rows.filter(x => x[1] === f); const n = r.reduce((a, x) => a + JSON.parse(x[3]).length, 0); return f + ': ' + n + ' items'; });
   writeLog_([{ t: Date.now(), section: 'Register', action: rows.length ? 'Files register refreshed' : 'Register checked, no new list', detail: counts.join(' · '), device: 'server' }]);
   return rows.length;
+}
+// the email's HTML as plain text: no tags, entities decoded, no spaces or line breaks
+function htmlText_(h) {
+  return String(h || '').replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
+    .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/[\s\u200b\u00ad]+/g, '');
+}
+// run by hand to see why a register email was not read (Executions log)
+function checkIndexMail() {
+  const out = [];
+  GmailApp.search('subject:"OMAR-WS-INDEX" in:anywhere newer_than:1d', 0, 6).forEach(t => t.getMessages().slice(-2).forEach(m => {
+    const plain = m.getPlainBody(), html = m.getBody(), s = plain.replace(/\s+/g, '') || htmlText_(html);
+    const mm = s.match(/IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/);
+    let info = 'no match; starts ' + s.slice(0, 50) + ' ends ' + s.slice(-50) + ' bad chars ' + (s.match(/[^A-Za-z0-9+\/=]/g) || []).slice(0, 10).join('');
+    if (mm) { try { const j = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); info = 'ok, items ' + (Array.isArray(j) ? j.length : flatTree_(j, (m.getSubject().split('|')[1] || '').trim().replace(/^\/+/, '')).length); } catch (e) { info = 'decode error ' + e.message + '; b64 ' + mm[1].length + ' of ' + s.length; } }
+    out.push(m.getSubject() + ' ' + m.getDate().toISOString() + ' plain ' + plain.length + ' html ' + html.length + ': ' + info);
+  }));
+  Logger.log(out.join('\n')); return out;
 }
 // the flow sends one folder as a tree (Files + Folders, up to 12 levels); turn it into the register's list
 const OD_SITE_ = 'https://famdevelopmentscom-my.sharepoint.com/personal/ladygrace_m_faminteriors_ae/';
