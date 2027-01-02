@@ -330,6 +330,27 @@ function idxList_(appId, relPath) {
   return { folder: a.name, crumbs, items: items.sort((x, y) => (y.folder - x.folder) || x.name.localeCompare(y.name)) };
 }
 function idxSearch_(q, type, limit) {
+  q = String(q).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\bfarm (holding|interior|pmc|contracting|development)/gi, 'fam $1');
+  // "in the marketing folder", "from projects": search only that folder card
+  let only = null; const fm = q.match(/\b(?:in|from|inside|under)\s+(?:the\s+|my\s+)?(marketing|projects?)(?:\s+folder)?\b|\b(marketing|projects?)\s+folder\b/i);
+  if (fm) { only = (fm[1] || fm[2]).toLowerCase().replace(/s$/, ''); q = q.replace(fm[0], ' '); }
+  let r0 = idxSearchMain_(q, type, only ? 300 : limit);
+  if (only) r0 = r0.filter(x => String(x.where || '').toLowerCase().indexOf(only) >= 0);
+  return brandFilter_(q, r0).slice(0, limit || 20);
+}
+// the fäm companies: asking for one company's logo/letterhead must not bring the others (Nordic, Holding, PMC...)
+const BRANDS_ = { interior: /interior/, holding: /holding/, pmc: /\bpmc\b/, contracting: /contracting/, development: /development/, mep: /\bmep\b/, nordic: /nordic/, techlab: /tech ?lab/ };
+function brandFilter_(q, rows) {
+  const t = String(q).toLowerCase();
+  if (!/\b(logos?|letter ?heads?|signatures?|brand\w*|templates?|stationery|profiles?|fonts?|cards?|guidelines?|colou?rs?|fam)\b/.test(t)) return rows;
+  const asked = Object.keys(BRANDS_).filter(k => BRANDS_[k].test(t.replace(/tech lab/, 'techlab')) || (k === 'techlab' && /tech ?lab/.test(t)));
+  if (!asked.length) return rows;
+  const text = x => { let p = ''; try { p = decodeURIComponent(String(x.url || x.id || '')).replace(/^.*?\/Documents\//, '').split('/').slice(-3).join(' '); } catch (e) {} return (x.name + ' ' + p).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); };
+  const others = Object.keys(BRANDS_).filter(k => asked.indexOf(k) < 0 && k !== 'interior');
+  const keep = rows.filter(x => { const s = text(x); return asked.every(k => BRANDS_[k].test(s)) && !others.some(k => BRANDS_[k].test(s)); });
+  return keep.length ? keep : rows;
+}
+function idxSearchMain_(q, type, limit) {
   q = String(q).replace(/\b(villa|v)\s*(\d{1,3})((?:\s+\d{1,2})+)\b/gi, (m, w, d, r) => w + ' ' + d + r.replace(/\s+/g, ''));
   let r = idxSearch1_(q, type, limit, false);
   if (!r.length) r = idxSearch1_(q, type, limit, true); // nothing with every word: keep only the villa/project number and the kind of file
@@ -369,23 +390,23 @@ const hasAlt_ = (hay, a) => new RegExp('(^|[^a-z0-9])' + a.replace(/ /g, '\\W*')
 function idxSearch1_(q, type, limit, relaxed) {
   let img = false, vid = false;
   const words = String(q).toLowerCase().replace(/floor ?plans?/g, 'plan').replace(/\b(living|dining) rooms?\b/g, '$1').split(/\s+/).filter(w => w.length > 1 || /^\d$/.test(w)).map(w => w.replace(/s$/, ''))
-    .filter(w => { if (/^(photo|picture|pic|image|img|render|snap|shot|jpg|jpeg)$/.test(w)) { img = true; return false; } if (/^(video|clip|movie|footage|walkthrough|mp4)$/.test(w)) { vid = true; return false; } return !/^(of|the|me|give|send|all|every|everything|my|our|some|for|and|any|latest|new|file|document|please|hello|hi|hey|need|want|can|could|you|we|us|i|a|an|to|is|are|show|get|find|share|giving|gave|us|that|this|from|in|folder|only|just|kindly|omar|mr|nos|no)$/.test(w); })
+    .filter(w => { if (/^(photo|picture|pic|image|img|render|snap|shot|jpg|jpeg)$/.test(w)) { img = true; return false; } if (/^(video|clip|movie|footage|walkthrough|mp4)$/.test(w)) { vid = true; return false; } return !/^(of|the|me|give|send|all|every|everything|my|our|some|for|and|any|latest|new|file|document|please|hello|hi|hey|need|want|can|could|you|we|us|i|a|an|to|is|are|show|get|find|share|giving|gave|us|that|this|from|in|folder|only|just|kindly|omar|mr|nos|no|check|look|open|see|there|it|of|the|what|which)$/.test(w); })
     .filter((w, i, a) => a.indexOf(w) === i)
     .filter(w => !relaxed || /^\d+$/.test(w) || concept_(w) || ROOMS_.test(w));
   const alts = w => concept_(w) || (relaxed && ROOMS_.test(w) ? ['interior'] : null); // a room not in any name: fall back to the interior photos
   const roots = idxApps_(), out = [];
   index_().forEach(x => {
     if (x.folder) return; const r = roots.find(o => under_(x.rel, o.root)); if (!r) return;
-    const hay = (x.name + ' ' + x.rel + ' ' + r.a.name).toLowerCase().replace(/[_\-.]/g, ' ');
+    const hay = (x.name + ' ' + x.rel + ' ' + r.a.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_\-.]/g, ' ');
     if (type && !new RegExp('\\.' + type + 'x?$', 'i').test(x.name)) return;
     if (img && !/\.(jpe?g|png|heic|webp|gif|tiff?)$/i.test(x.name)) return;
     if (vid && !/\.(mp4|mov|m4v|avi|wmv|webm)$/i.test(x.name)) return;
     // a number must match as a whole number: 202 is not 2026, 111 or 1202
-    const own = (x.name + ' ' + x.rel).toLowerCase().replace(/[_\-.]/g, ' '); // the folder card's own name ("Projects Marketing Materials") must not count as "materials"
+    const own = (x.name + ' ' + x.rel).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_\-.]/g, ' '); // the folder card's own name ("Projects Marketing Materials") must not count as "materials"
     const hasIn = (h, w) => (w === '222' || w === '444') ? (new RegExp('(^|\\D)' + w + '(\\D|$)').test(h) || /twin/.test(h)) : /^\d+$/.test(w) ? new RegExp('(^|\\D)' + w + '(\\D|$)').test(h) : alts(w) ? alts(w).some(a => hasAlt_(h === hay ? own : h, a)) : h.indexOf(w) >= 0;
     const has = w => hasIn(hay, w);
     if (words.length && !words.every(has)) return;
-    const row = idxRow_(x, r.a), nm = x.name.toLowerCase().replace(/[_\-.]/g, ' ');
+    const row = idxRow_(x, r.a), nm = x.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_\-.]/g, ' ');
     const num = words.filter(w => /^\d+$/.test(w)); row.score = (num.length && num.every(d => new RegExp('(villa|v|project|plot|unit)\\W*' + d + '(\\D|$)').test(hay)) ? 3 : 0) + (words.every(w => hasIn(nm, w)) ? 2 : 0);
     out.push(row);
   });
