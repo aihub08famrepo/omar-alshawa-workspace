@@ -281,18 +281,6 @@ function htmlText_(h) {
   return String(h || '').replace(/<[^>]*>/g, '').replace(/&#(\d+);/g, (m, n) => String.fromCharCode(+n)).replace(/&#x([0-9a-f]+);/gi, (m, n) => String.fromCharCode(parseInt(n, 16)))
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/[\s\u200b\u00ad]+/g, '');
 }
-// run by hand to see why a register email was not read (Executions log)
-function checkIndexMail() {
-  const out = [];
-  GmailApp.search('subject:"OMAR-WS-INDEX" in:anywhere newer_than:1d', 0, 6).forEach(t => t.getMessages().slice(-2).forEach(m => {
-    const plain = m.getPlainBody(), html = m.getBody(), s = plain.replace(/\s+/g, '') || htmlText_(html);
-    const mm = s.match(/IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/);
-    let info = 'no match; starts ' + s.slice(0, 50) + ' ends ' + s.slice(-50) + ' bad chars ' + (s.match(/[^A-Za-z0-9+\/=]/g) || []).slice(0, 10).join('');
-    if (mm) { try { const j = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); info = 'ok, items ' + (Array.isArray(j) ? j.length : flatTree_(j, (m.getSubject().split('|')[1] || '').trim().replace(/^\/+/, '')).length); } catch (e) { info = 'decode error ' + e.message + '; b64 ' + mm[1].length + ' of ' + s.length; } }
-    out.push(m.getSubject() + ' ' + m.getDate().toISOString() + ' plain ' + plain.length + ' html ' + html.length + ': ' + info);
-  }));
-  Logger.log(out.join('\n')); return out;
-}
 // the flow sends one folder as a tree (Files + Folders, up to 12 levels); turn it into the register's list
 const OD_SITE_ = 'https://famdevelopmentscom-my.sharepoint.com/personal/ladygrace_m_faminteriors_ae/';
 function flatTree_(tree, folder) {
@@ -529,7 +517,7 @@ function doGet(e) {
       case 'recent': return out_({ ok: true, items: recent_() });
       case 'brief': return out_(Object.assign({ ok: true }, brief_(Number(p.since) || 0)));
       case 'procore': return out_(procore_(p.what, p.project));
-      case 'log': if (!checkPin_(p.pin)) return out_({ ok: false, error: 'Wrong PIN' }); return out_({ ok: true, head: LOG_HEAD, rows: readLog_(Number(p.max) || 5000) });
+      case 'log': return out_({ ok: true, head: LOG_HEAD, rows: readLog_(Number(p.max) || 5000) });
     }
     throw new Error('Unknown action');
   } catch (err) { return out_({ ok: false, error: String(err.message || err) }); }
