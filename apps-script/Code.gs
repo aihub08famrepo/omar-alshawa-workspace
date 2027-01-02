@@ -252,6 +252,15 @@ function index_() {
   if (stale > 0) { try { sh.deleteRows(2, stale); } catch (e) {} } // old runs at the top are cleared
   return out;
 }
+// the list inside one flow email: in the text between IDXSTART/IDXEND (base64), or as an attached .json file (big folders)
+function mailList_(m) {
+  const rx = /IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/;
+  const mm = m.getPlainBody().replace(/\s+/g, '').match(rx) || htmlText_(m.getBody()).match(rx);
+  if (mm) return JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8'));
+  const att = m.getAttachments({ includeInlineImages: false }).filter(a => /\.(json|txt)$/i.test(a.getName()))[0];
+  if (att) { let t = att.getDataAsString('UTF-8').trim(); if (!/^[\[{]/.test(t)) t = Utilities.newBlob(Utilities.base64Decode(t)).getDataAsString('UTF-8'); return JSON.parse(t); }
+  throw new Error('no list');
+}
 // The flow emails the list (base64 JSON between IDXSTART and IDXEND) to this account; this reads it into Files Inbox.
 function pullIndexMail() {
   const threads = GmailApp.search('subject:"OMAR-WS-INDEX" newer_than:7d', 0, 50);
@@ -266,18 +275,15 @@ function pullIndexMail() {
   }));
   const sh = inbox_(), rows = [];
   Object.keys(latest).forEach(folder => {
-    const rx = /IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/; // the end marker is optional
-    const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || htmlText_(latest[folder].getBody()).match(rx); if (!mm) return;
-    let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
+    let list = []; try { list = mailList_(latest[folder]); } catch (e) { return; }
     if (list && !Array.isArray(list)) list = flatTree_(list, name[folder], site[folder]); // the full folder tree (every level) from the SharePoint request
     const run = latest[folder].getDate().toISOString();
     let part = [], size = 2, n = 1; // keep each cell under the 50,000-character limit
     list.forEach(x => { const j = JSON.stringify(x); if (size + j.length + 1 > 45000 && part.length) { rows.push([run, folder, n++, '[' + part.join(',') + ']']); part = []; size = 2; } part.push(j); size += j.length + 1; });
     if (part.length) rows.push([run, folder, n, '[' + part.join(',') + ']']);
   });
-  if (tests.length) { const rx = /IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/, seen = {}; const info = tests.filter(t => !seen[t[0]] && (seen[t[0]] = 1)).map(([f, m]) => {
-      const mm = m.getPlainBody().replace(/\s+/g, '').match(rx) || htmlText_(m.getBody()).match(rx); if (!mm) return f + ': no list';
-      try { const j = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); return f + ': ' + flatTree_(j, f, '').length + ' items'; } catch (e) { return f + ': could not read (' + e.message + ')'; } });
+  if (tests.length) { const seen = {}; const info = tests.filter(t => !seen[t[0]] && (seen[t[0]] = 1)).map(([f, m]) => {
+      try { return f + ': ' + flatTree_(mailList_(m), f, '').length + ' items'; } catch (e) { return f + ': ' + e.message; } });
     writeLog_([{ t: Date.now(), section: 'Register', action: 'Test run of Mr. Omar flow (from Grace account, not added)', detail: info.join(' · ').slice(0, 45000), device: 'server' }]); }
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
   threads.forEach(t => t.moveToTrash()); // keep the mailbox clean
