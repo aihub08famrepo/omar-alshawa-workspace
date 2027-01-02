@@ -53,7 +53,7 @@ const $=id=>document.getElementById(id),URL_=(window.OMAR_WS_SCRIPT_URL||'').tri
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let rows=[],head=[];
 async function load(pin){
-  const r=await fetch(URL_+'?action=log&pin='+encodeURIComponent(pin)+'&t='+Date.now());const j=await r.json();
+  const r=await fetch(URL_+'?action=log&t='+Date.now());const j=await r.json();
   if(!j.ok)throw new Error(j.error||'Could not load');head=j.head;rows=j.rows.slice().reverse();
   try{sessionStorage.setItem('famLogPin',pin)}catch(e){}
   $('pinBox').hidden=true;$('view').hidden=false;draw();
@@ -78,11 +78,10 @@ function table(){const q=$('q').value.trim().toLowerCase(),sec=$('sec').value;
   $('count').textContent=`${list.length} line${list.length===1?'':'s'}${list.length>1500?' (showing the newest 1,500)':''}`}
 $('q').oninput=table;$('sec').onchange=table;
 $('csv').onclick=()=>{const c=v=>'"'+String(v).replace(/"/g,'""')+'"';const txt=[head,...rows].map(r=>r.map(c).join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt],{type:'text/csv'}));a.download='Omar AlShawa Workspace - activity log.csv';a.click()};
-$('ref').onclick=()=>{let p='';try{p=sessionStorage.getItem('famLogPin')||''}catch(e){}load(p).catch(()=>{})};
+$('ref').onclick=()=>{load('').catch(()=>{})};
 $('pinBox').onsubmit=async e=>{e.preventDefault();$('err').textContent='';try{await load($('pin').value)}catch(err){$('err').textContent=err.message==='Wrong PIN'?'That PIN is not right.':'Could not load the log: '+err.message}};
-let saved='';try{saved=sessionStorage.getItem('famLogPin')||''}catch(e){}
 if(!URL_){$('pinBox').hidden=false;$('err').textContent='The back end link is not set in config.js yet.'}
-else if(saved)load(saved).catch(()=>{$('pinBox').hidden=false});else $('pinBox').hidden=false;
+else load('').catch(e=>{$('pinBox').hidden=false;$('pinBox').querySelector('h2').textContent='Could not load the log';$('err').textContent=e.message});
 }
 </script>
 </body>
