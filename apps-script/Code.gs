@@ -263,6 +263,7 @@ function pullIndexMail() {
     const rx = /IDXSTART([A-Za-z0-9+\/=]+?)IDXEND/;
     const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || latest[folder].getBody().replace(/\s+/g, '').match(rx); if (!mm) return;
     let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
+    if (list && !Array.isArray(list)) list = flatTree_(list, folder); // the full folder tree (every level) from the SharePoint request
     const run = latest[folder].getDate().toISOString();
     let part = [], size = 2, n = 1; // keep each cell under the 50,000-character limit
     list.forEach(x => { const j = JSON.stringify(x); if (size + j.length + 1 > 45000 && part.length) { rows.push([run, folder, n++, '[' + part.join(',') + ']']); part = []; size = 2; } part.push(j); size += j.length + 1; });
@@ -274,6 +275,17 @@ function pullIndexMail() {
   const counts = Object.keys(latest).map(f => { const r = rows.filter(x => x[1] === f); const n = r.reduce((a, x) => a + JSON.parse(x[3]).length, 0); return f + ': ' + n + ' items'; });
   writeLog_([{ t: Date.now(), section: 'Register', action: rows.length ? 'Files register refreshed' : 'Register checked, no new list', detail: counts.join(' · '), device: 'server' }]);
   return rows.length;
+}
+// the flow sends one folder as a tree (Files + Folders, up to 12 levels); turn it into the register's list
+const OD_SITE_ = 'https://famdevelopmentscom-my.sharepoint.com/personal/ladygrace_m_faminteriors_ae/';
+function flatTree_(tree, folder) {
+  const out = [], enc = p => p.split('/').map(encodeURIComponent).join('/');
+  const walk = (node, rel) => {
+    (node.Files || []).forEach(f => out.push({ n: f.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + f.Name), m: f.TimeLastModified || '', f: false }));
+    (node.Folders || []).forEach(d => { if (d.Name === 'Forms') return; out.push({ n: d.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + d.Name), m: '', f: true }); walk(d, rel + '/' + d.Name); });
+  };
+  walk(tree, folder);
+  return out;
 }
 function setupMailTrigger() {
   ScriptApp.getProjectTriggers().filter(t => t.getHandlerFunction() === 'pullIndexMail').forEach(t => ScriptApp.deleteTrigger(t));
