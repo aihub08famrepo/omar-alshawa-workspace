@@ -254,9 +254,9 @@ a{color:inherit}
 <div id="chat" role="dialog" aria-label="fäm assistant" hidden><div class="hd"><span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".55" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="fs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114"/><stop offset="1" stop-color="#05070a"/></linearGradient><filter id="fg2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="um" filter="url(#fg2)"><circle cx="40" cy="9" r="4.2" fill="#eaf4ff"/><circle cx="60" cy="9" r="4.2" fill="#eaf4ff"/></g><rect x="9" y="18" width="82" height="70" rx="30" fill="url(#fh2)" stroke="#ffffff26" stroke-width="1.2"/><path d="M24 25c8-4 44-4 52 0" stroke="#ffffff2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="32" width="64" height="42" rx="19" fill="url(#fs2)" stroke="#ffffff14"/><g class="eyes" filter="url(#fg2)"><g class="eo"><rect x="33" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/><rect x="58" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/></g><g class="eh" fill="none" stroke="#eaf4ff" stroke-width="3.4" stroke-linecap="round"><path d="M32.5 52q5-6.5 10 0"/><path d="M57.5 52q5-6.5 10 0"/></g></g><g class="mw" filter="url(#fg2)"><path class="sm" d="M41 63.5q9 7 18 0" stroke="#eaf4ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g></svg></span><b>fäm assistant<small><i></i>Online · chats and finds your documents</small></b><button id="lang" type="button" class="hb" aria-label="Reply language: English. Switch to Arabic" title="Reply language">EN</button><button id="clap" type="button" class="hb" aria-pressed="false" aria-label="Clap to call the robot: off" title="Clap twice to call the robot">👏</button><button id="spk" type="button" class="hb" aria-pressed="false" aria-label="Read answers aloud" title="Read answers aloud">🔈</button><button id="cx" type="button" aria-label="Close assistant">×</button></div><div id="log" aria-live="polite"></div><div id="chips2"></div><form id="ask2"><button type="button" id="att" aria-label="Attach a programme or document" title="Attach a programme (Primavera PDF, Excel or CSV)">📎</button><input type="file" id="attIn" accept=".pdf,.xlsx,.xls,.csv,.xlsm" hidden><button type="button" id="mic" aria-label="Speak to the assistant" title="Speak">🎙</button><input id="q2" placeholder="Message the fäm assistant…" autocomplete="off" aria-label="Message the fäm assistant"><button>Send</button></form></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=1798900856"></script>
+<script src="config.js?v=1798906929"></script>
 <script>window.FAM_LOG_URL=window.OMAR_WS_SCRIPT_URL;window.FAM_LOG_APP="Omar AlShawa Workspace";</script>
-<script src="famlog.js?v=1798900856"></script>
+<script src="famlog.js?v=1798906929"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -418,13 +418,13 @@ else{load();addEventListener('focus',()=>{if($('form').hidden&&!confirmId)load()
 }
 </script>
 
-<script src="folders.js?v=1798900856"></script>
-<script src="kb.js?v=1798900856"></script>
-<script src="prog.js?v=1798900856"></script>
-<script src="workflow.js?v=1798900856"></script>
-<script src="ar.js?v=1798900856"></script>
-<script src="speech.js?v=1798900856"></script>
-<script src="clap.js?v=1798900856"></script>
+<script src="folders.js?v=1798906929"></script>
+<script src="kb.js?v=1798906929"></script>
+<script src="prog.js?v=1798906929"></script>
+<script src="workflow.js?v=1798906929"></script>
+<script src="ar.js?v=1798906929"></script>
+<script src="speech.js?v=1798906929"></script>
+<script src="clap.js?v=1798906929"></script>
 <script>
 {
 /* fäm assistant: talks from its own rules (no paid AI service) and searches Microsoft 365 after Microsoft sign-in */
@@ -476,7 +476,7 @@ async function loadVocab(){if(vocabDone||!window.FAM_SPEECH)return;vocabDone=tru
   window.FAM_SPEECH.setVocab(words);if(!window.FAM_MS_ON)vocabDone=false}
 
 let langPref='en',speakOn=false;try{langPref=localStorage.getItem('famLang')||'en';speakOn=localStorage.getItem('famSpeak')==='1'}catch(e){}
-function speak(text){if((!speakOn&&!window.__voiceOn)||!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance((window.FAM_SPEECH&&!AR.isAr(text)?window.FAM_SPEECH.forSpeech(String(text)):String(text)).replace(/[•📎🎙🔈]/g,'').slice(0,900));u.lang=AR.isAr(text)?'ar-AE':'en-GB';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
+function speak(text){if((!speakOn&&!window.__voiceOn)||!window.speechSynthesis)return;if(window.__voiceOn){const f=String(text).split(/(?<=[.!?])\s+/)[0];text=f.length>220?f.slice(0,220):f}try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance((window.FAM_SPEECH&&!AR.isAr(text)?window.FAM_SPEECH.forSpeech(String(text)):String(text)).replace(/[•📎🎙🔈]/g,'').slice(0,900));u.lang=AR.isAr(text)?'ar-AE':'en-GB';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}}
 const say=(text,me)=>{const d=document.createElement('div');d.className=me?'me':'ai';d.textContent=text;if(AR&&AR.isAr(text)){d.dir='rtl';d.lang='ar'}log.appendChild(d);log.scrollTop=1e9;if(!me){talk(Math.min(3200,600+text.length*25));speak(text)}return d};
 const typing=()=>{const d=document.createElement('div');d.className='ai';d.innerHTML='<span class="tyd2" aria-label="Typing"><em></em><em></em><em></em></span>';log.appendChild(d);log.scrollTop=1e9;return d};
 const chips=list=>{const c=$('chips2');c.innerHTML='';list.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>send(t);c.appendChild(b)})};
@@ -557,6 +557,7 @@ async function send(q){
   const T=typing();await new Promise(r=>setTimeout(r,calm()?0:420));T.remove();
   if(/^(sign ?out|log ?out)\b/.test(t)){await signOut();return}
   // he says the results were wrong: apologise and show only files that match exactly
+  if(window.__lastQ&&/^(no|nope|not (that|this|those|these|it)|wrong)\b/.test(t)&&t.split(/\s+/).length<=4){famLog('Robot','Corrected by Omar',q,window.__lastQ);say(`Sorry, Omar. Tell me the exact name or the project, and I will look again. Here are only the closest matches to "${window.__lastQ}":`);await searchFiles(window.__lastQ,window.__lastQ,false,false,true);return}
   if(window.__lastQ&&/\b(other|wrong|different|not (what|the one)|did ?n.?t (ask|request|want)|didn.?t (ask|request|want)|not request|i said|only)\b/.test(t)&&/\b(project|villa|file|photo|result|giving|gave|show|sent|send|request|ask)/.test(t)){
     famLog('Robot','Corrected by Omar',q,window.__lastQ);say(`Sorry, Omar. Here are only the files that match "${window.__lastQ}" exactly:`);await searchFiles(window.__lastQ,window.__lastQ,false,false,true);return}
   const KB=window.FAM_KB,r=KB?KB.answer(q,{apps:window.FAM_APPS||[]}):null;
@@ -717,8 +718,8 @@ spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read 
   const listenOnce=(first)=>new Promise(res=>{
     if(!SRC){res('');return}let heard='',done=false;const fin=()=>{if(done)return;done=true;clearTimeout(vTimer);clearTimeout(vIdle);try{vRec&&vRec.stop()}catch(e){}res(heard.trim())};
     vRec=new SRC();vRec.lang=langPref==='ar'?'ar-AE':'en-GB';vRec.interimResults=true;vRec.continuous=true;vRec.maxAlternatives=5;
-    bot.classList.add('vl');bub(langPref==='ar'?'أسمعك…':'Listening…',first?(langPref==='ar'?'تفضّل يا عمر، تكلّم':'Go ahead, Omar. Just speak.'):(langPref==='ar'?'شيء آخر؟':'Anything else?'));
-    vIdle=setTimeout(fin,first?9000:7000);// nothing said: go back to sleep
+    bot.classList.add('vl');bub(langPref==='ar'?'أسمعك…':'Listening…',first?(langPref==='ar'?'تفضّل يا عمر، تكلّم':'Go ahead, Omar. Just speak.'):(langPref==='ar'?'شيء آخر؟ أو قل لي إذا الملف غير صحيح':'Anything else? Or tell me if it is not the right file.'));
+    vIdle=setTimeout(fin,first?10000:20000);// nothing said for 20 seconds after an answer: go back to sleep
     vRec.onresult=e=>{let t='';for(const r of e.results){if(r.isFinal&&langPref!=='ar'&&window.FAM_SPEECH){const a=[];for(let k=0;k<r.length;k++)a.push(r[k].transcript);t+=window.FAM_SPEECH.pick(a)+' '}else t+=(langPref!=='ar'&&window.FAM_SPEECH?window.FAM_SPEECH.fix(r[0].transcript):r[0].transcript)+' '}
       heard=t;hey.querySelector('#hg span').textContent='“'+t.trim()+'”';clearTimeout(vIdle);clearTimeout(vTimer);vTimer=setTimeout(fin,1600)};// he paused: that's the end of his sentence
     vRec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed')heard='';};
@@ -731,10 +732,10 @@ spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read 
     const hi=langPref==='ar'?'مرحبا عمر، كيف أقدر أساعدك اليوم؟':'Hello Omar, how can I help you today?';
     bub(langPref==='ar'?'مرحبا عمر':'Hello Omar',langPref==='ar'?'كيف أقدر أساعدك اليوم؟':'how can I help you today?');
     if(!chat.hidden)say(hi);sayAloud(hi);await waitQuiet();
-    for(let turn=0;turn<8&&window.__voiceOn;turn++){
+    for(let turn=0;turn<25&&window.__voiceOn;turn++){
       const q=await listenOnce(turn===0);if(!window.__voiceOn)return;
       if(!q){endVoice('silence');return}
-      if(/^(stop|cancel|thanks?|thank you|that'?s all|that is all|bye|goodbye|no|nothing|no thanks?|شكرا|خلاص|لا)\b/i.test(q)&&q.split(/\s+/).length<=4){bot.classList.remove('vl');say(q,true);const t=langPref==='ar'?'على الرحب يا عمر.':"You're welcome, Omar.";say(t);await waitQuiet();endVoice('said stop');return}
+      if((/^(stop|cancel|thanks?|thank you|that'?s all|that is all|bye|goodbye|nothing|no thanks?|no thank you|شكرا|خلاص)\b/i.test(q)||/^(no|لا)[.!]?$/i.test(q.trim()))&&q.split(/\s+/).length<=4){bot.classList.remove('vl');say(q,true);const t=langPref==='ar'?'على الرحب يا عمر.':"You're welcome, Omar.";say(t);await waitQuiet();endVoice('said stop');return}
       bot.classList.remove('vl');famLog('Robot','Spoke (voice mode)',q);
       bub(langPref==='ar'?'لحظة…':'One moment…','“'+q+'”');
       if(chat.hidden)open(true);// results (photos, files) show in the chat box; the answer is also read out

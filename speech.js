@@ -7,6 +7,10 @@
     [/\b(bella|bela|vella|vila|billa|viller)\b/gi, 'villa'],
     [/\b(key ?tura|ke ?tura|kit ?ura|kitura|kitora|catura|cat ?ura|kay ?tura|ketora|keturah|qatura|key tour a)\b/gi, 'Keturah'],
     [/\b(fam|pham|fem|farm|firm|fab) interiors?\b/gi, 'fäm Interior'],
+    // fäm company names misheard: "some interior logo", "logo of some interior", "farm holding", "firm PMC"
+    [/\b(some|sum|fame|foam|form|fan|fun|phone)\s+interiors?\b(?=\s+(?:logos?|letterheads?|brand|branding|signature|templates?|profile|cards?|stationery|fonts?|colou?rs?))/gi, 'fäm Interior'],
+    [/\b(logos?|letterheads?|brand|branding|signature|templates?|profile|stationery)\s+((?:of|for|from)\s+(?:the\s+)?)?(some|sum|fame|foam|form|fan|fun|phone)\s+interiors?\b/gi, '$1 $2fäm Interior'],
+    [/\b(fam|pham|fem|farm|firm|fab|fame|foam|form|some|sum|fan|fun|phone)\s+(holdings?|pmc|p\s?m\s?c|contracting|developments?|mep|m\s?e\s?p|tech\s?lab)\b/gi, (m, a, b) => 'fäm ' + b.replace(/\s+/g, ' ').replace(/^p ?m ?c$/i, 'PMC').replace(/^m ?e ?p$/i, 'MEP')],
     [/\bpro ?core\b|\bpro call\b|\bprocure\b/gi, 'Procore'],
     [/\bprima ?vera\b|\bprimavera\b/gi, 'Primavera'],
     [/\bdocu ?sign\b|\bdoc you sign\b/gi, 'DocuSign'],
