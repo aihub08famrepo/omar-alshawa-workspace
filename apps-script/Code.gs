@@ -255,13 +255,13 @@ function pullIndexMail() {
   const threads = GmailApp.search('subject:"OMAR-WS-INDEX" newer_than:7d', 0, 50);
   const latest = {};
   threads.forEach(t => t.getMessages().forEach(m => {
-    const folder = (m.getSubject().split('|')[1] || '').trim(); if (!folder) return;
+    const folder = (m.getSubject().split('|')[1] || '').trim().replace(/^\/+/, ''); if (!folder) return; // the flow sends '/Marketing'
     if (!latest[folder] || m.getDate() > latest[folder].getDate()) latest[folder] = m;
   }));
   const sh = inbox_(), rows = [];
   Object.keys(latest).forEach(folder => {
-    const rx = /IDXSTART([A-Za-z0-9+\/=]+?)IDXEND/;
-    const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || latest[folder].getBody().replace(/\s+/g, '').match(rx); if (!mm) return;
+    const rx = /IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/; // the end marker is optional
+    const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || latest[folder].getBody().replace(/<[^>]*>/g, '').replace(/\s+/g, '').match(rx); if (!mm) return;
     let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
     if (list && !Array.isArray(list)) list = flatTree_(list, folder); // the full folder tree (every level) from the SharePoint request
     const run = latest[folder].getDate().toISOString();
@@ -280,9 +280,11 @@ function pullIndexMail() {
 const OD_SITE_ = 'https://famdevelopmentscom-my.sharepoint.com/personal/ladygrace_m_faminteriors_ae/';
 function flatTree_(tree, folder) {
   const out = [], enc = p => p.split('/').map(encodeURIComponent).join('/');
+  const arr = v => !v ? [] : Array.isArray(v) ? v : (v.results || []); // plain or 'verbose' SharePoint JSON
+  if (tree && tree.d) tree = tree.d;
   const walk = (node, rel) => {
-    (node.Files || []).forEach(f => out.push({ n: f.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + f.Name), m: f.TimeLastModified || '', f: false }));
-    (node.Folders || []).forEach(d => { if (d.Name === 'Forms') return; out.push({ n: d.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + d.Name), m: '', f: true }); walk(d, rel + '/' + d.Name); });
+    arr(node.Files).forEach(f => out.push({ n: f.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + f.Name), m: f.TimeLastModified || '', f: false }));
+    arr(node.Folders).forEach(d => { if (d.Name === 'Forms') return; out.push({ n: d.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + d.Name), m: '', f: true }); walk(d, rel + '/' + d.Name); });
   };
   walk(tree, folder);
   return out;
