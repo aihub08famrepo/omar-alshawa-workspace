@@ -391,7 +391,7 @@ const CONCEPTS_ = [
   [/^(linkedin)$/, ['linkedin']],
   [/^(website|websites|web|webpage)$/, ['website']],
   [/^(signage|signboard|sign|signs|hoarding)$/, ['signage', 'sign', 'hoarding']],
-  [/^(banner|banners)$/, ['banner']],
+  [/^(banner|banners)$/, ['banner', 'printed', 'hoarding']],
   [/^(printed|print|printing|prints)$/, ['printed', 'print']],
   [/^(fence|fences|fencing)$/, ['fence', 'fencing']],
   [/^(card|cards|businesscard)$/, ['business card', 'card']],
