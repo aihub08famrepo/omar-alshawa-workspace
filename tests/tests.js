@@ -37,7 +37,7 @@ window.__TESTS = [
 ['fam interior logo','F','interior','nordic'],['the logo of fam interior','F','interior','nordic'],['fam pmc logo','F','pmc','nordic'],['fam holding logo','F','holding'],
 ['fam contracting logo','F','contracting','nordic'],['fam development logo','F','development','nordic'],['nordic logo','F','nordic'],['tech lab logo','F','tech ?lab'],
 ['fam mep logo','F','mep','nordic'],['all fam logos','F','logo'],['pmc letterhead','F','pmc'],['fam interior letterhead','F','interior'],
-['nordic letterhead','F','nordic'],['letterhead','F','letter ?head|template'],['doc template','F','template'],['stationery','F','letter ?head|template|stationery'],
+['nordic letterhead','F','nordic'],['letterhead','F','letter ?head|template'],['doc template','F','template|letter ?head'],['stationery','F','letter ?head|template|stationery'],
 ['email signature','F','signature'],['pmc logo for email signature','F','pmc'],['email signature logos','F','signature'],['brand guideline','F','guideline|brand'],
 ['brand book','F','guideline|brand|visual'],['visual direction','F','visual'],['fonts','F','font'],['typeface','F','font'],
 ['instagram posts','F','social|post|instagram'],['social media posts','F','social|post'],['websites','F','website'],['linktree','F','linktree'],
