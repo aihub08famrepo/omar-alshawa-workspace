@@ -255,11 +255,13 @@ function index_() {
 // The flow emails the list (base64 JSON between IDXSTART and IDXEND) to this account; this reads it into Files Inbox.
 function pullIndexMail() {
   const threads = GmailApp.search('subject:"OMAR-WS-INDEX" newer_than:7d', 0, 50);
-  const latest = {}, site = {}, name = {};
+  const latest = {}, site = {}, name = {}, tests = [];
   threads.forEach(t => t.getMessages().forEach(m => {
     // Grace's flow: 'OMAR-WS-INDEX|/Marketing'. Mr. Omar's own flow adds his site: 'OMAR-WS-INDEX|/Projects|https://…/personal/omar_…'
     const parts = m.getSubject().split('|'), fname = (parts[1] || '').trim().replace(/^\/+/, ''); if (!fname) return;
     const st = (parts[2] || '').trim().replace(/\/+$/, ''), who = ownerOf_(st), folder = (who ? '@' + who + '/' : '') + fname;
+    if (fname === 'Forms') return;
+    if (st && !who) { tests.push([fname, m]); return; } // Mr. Omar's flow run from Grace's own account = a test: count it, don't add her other folders
     if (!latest[folder] || m.getDate() > latest[folder].getDate()) { latest[folder] = m; site[folder] = who ? st + '/' : ''; name[folder] = fname; }
   }));
   const sh = inbox_(), rows = [];
@@ -273,6 +275,10 @@ function pullIndexMail() {
     list.forEach(x => { const j = JSON.stringify(x); if (size + j.length + 1 > 45000 && part.length) { rows.push([run, folder, n++, '[' + part.join(',') + ']']); part = []; size = 2; } part.push(j); size += j.length + 1; });
     if (part.length) rows.push([run, folder, n, '[' + part.join(',') + ']']);
   });
+  if (tests.length) { const rx = /IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/, seen = {}; const info = tests.filter(t => !seen[t[0]] && (seen[t[0]] = 1)).map(([f, m]) => {
+      const mm = m.getPlainBody().replace(/\s+/g, '').match(rx) || htmlText_(m.getBody()).match(rx); if (!mm) return f + ': no list';
+      try { const j = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); return f + ': ' + flatTree_(j, f, '').length + ' items'; } catch (e) { return f + ': could not read (' + e.message + ')'; } });
+    writeLog_([{ t: Date.now(), section: 'Register', action: 'Test run of Mr. Omar flow (from Grace account, not added)', detail: info.join(' · ').slice(0, 45000), device: 'server' }]); }
   if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, 4).setValues(rows);
   threads.forEach(t => t.moveToTrash()); // keep the mailbox clean
   if (rows.length) index_(); // clears older runs
