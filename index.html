@@ -252,9 +252,9 @@ a{color:inherit}
 <div id="chat" role="dialog" aria-label="fäm assistant" hidden><div class="hd"><span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".55" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="fs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114"/><stop offset="1" stop-color="#05070a"/></linearGradient><filter id="fg2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="um" filter="url(#fg2)"><circle cx="40" cy="9" r="4.2" fill="#eaf4ff"/><circle cx="60" cy="9" r="4.2" fill="#eaf4ff"/></g><rect x="9" y="18" width="82" height="70" rx="30" fill="url(#fh2)" stroke="#ffffff26" stroke-width="1.2"/><path d="M24 25c8-4 44-4 52 0" stroke="#ffffff2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="32" width="64" height="42" rx="19" fill="url(#fs2)" stroke="#ffffff14"/><g class="eyes" filter="url(#fg2)"><g class="eo"><rect x="33" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/><rect x="58" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/></g><g class="eh" fill="none" stroke="#eaf4ff" stroke-width="3.4" stroke-linecap="round"><path d="M32.5 52q5-6.5 10 0"/><path d="M57.5 52q5-6.5 10 0"/></g></g><g class="mw" filter="url(#fg2)"><path class="sm" d="M41 63.5q9 7 18 0" stroke="#eaf4ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g></svg></span><b>fäm assistant<small><i></i>Online · chats and finds your documents</small></b><button id="lang" type="button" class="hb" aria-label="Reply language: English. Switch to Arabic" title="Reply language">EN</button><button id="clap" type="button" class="hb" aria-pressed="false" aria-label="Clap to call the robot: off" title="Clap twice to call the robot">👏</button><button id="spk" type="button" class="hb" aria-pressed="false" aria-label="Read answers aloud" title="Read answers aloud">🔈</button><button id="cx" type="button" aria-label="Close assistant">×</button></div><div id="log" aria-live="polite"></div><div id="chips2"></div><form id="ask2"><button type="button" id="att" aria-label="Attach a programme or document" title="Attach a programme (Primavera PDF, Excel or CSV)">📎</button><input type="file" id="attIn" accept=".pdf,.xlsx,.xls,.csv,.xlsm" hidden><button type="button" id="mic" aria-label="Speak to the assistant" title="Speak">🎙</button><input id="q2" placeholder="Message the fäm assistant…" autocomplete="off" aria-label="Message the fäm assistant"><button>Send</button></form></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=1798900214"></script>
+<script src="config.js?v=1798900356"></script>
 <script>window.FAM_LOG_URL=window.OMAR_WS_SCRIPT_URL;window.FAM_LOG_APP="Omar AlShawa Workspace";</script>
-<script src="famlog.js?v=1798900214"></script>
+<script src="famlog.js?v=1798900356"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -416,13 +416,13 @@ else{load();addEventListener('focus',()=>{if($('form').hidden&&!confirmId)load()
 }
 </script>
 
-<script src="folders.js?v=1798900214"></script>
-<script src="kb.js?v=1798900214"></script>
-<script src="prog.js?v=1798900214"></script>
-<script src="workflow.js?v=1798900214"></script>
-<script src="ar.js?v=1798900214"></script>
-<script src="speech.js?v=1798900214"></script>
-<script src="clap.js?v=1798900214"></script>
+<script src="folders.js?v=1798900356"></script>
+<script src="kb.js?v=1798900356"></script>
+<script src="prog.js?v=1798900356"></script>
+<script src="workflow.js?v=1798900356"></script>
+<script src="ar.js?v=1798900356"></script>
+<script src="speech.js?v=1798900356"></script>
+<script src="clap.js?v=1798900356"></script>
 <script>
 {
 /* fäm assistant: talks from its own rules (no paid AI service) and searches Microsoft 365 after Microsoft sign-in */
@@ -485,7 +485,7 @@ let lastVisit=0,briefDone=false,newApps=[];try{lastVisit=+localStorage.getItem('
 function greet(){
   // just a hello: no list of what the robot can do, no automatic brief (he can still ask for "my brief" or "what's new")
   if(langPref==='ar'){say('مرحبا عمر، كيف أقدر أساعدك اليوم؟');chips(['ابحث عن ملف','هل المشروع متأخر؟','اشرح سير العمل','آخر الملفات']);return}
-  say('Hello Omar, how can I help you today?');let c=false;try{c=localStorage.getItem('famClap')==='1'}catch(e){}chips(c||!navigator.mediaDevices?HOME:HOME.concat(['👏 Turn on clap to call']))}
+  say('Hello Omar, how can I help you today?');chips(HOME)}
 async function brief(auto){
   briefDone=true;try{localStorage.setItem('famBriefDay',dubaiDay())}catch(e){}
   const h=hour(),T=typing();let b=null;try{b=await ws({action:'brief',since:lastVisit||Date.now()-3*864e5})}catch(e){}T.remove();
@@ -702,7 +702,7 @@ setLang(langPref,true);$('lang').onclick=()=>setLang(langPref==='ar'?'en':'ar');
 const spkB=$('spk');const spkSet=v=>{speakOn=v;spkB.setAttribute('aria-pressed',v);spkB.textContent=v?'🔊':'🔈';try{localStorage.setItem('famSpeak',v?'1':'0')}catch(e){}if(!v&&window.speechSynthesis)speechSynthesis.cancel()};
 spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read aloud on':'Read aloud off')};
 // clap twice to call the robot (the sound is checked on this device only; nothing is recorded or sent)
-{const cB=$('clap');let clapOn=false;try{clapOn=localStorage.getItem('famClap')==='1'}catch(e){}
+{const cB=$('clap');let clapOn=true;try{clapOn=localStorage.getItem('famClap')!=='0'}catch(e){}// on all the time, unless he switched it off with 👏
   const sayAloud=text=>{if(!window.speechSynthesis)return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(window.FAM_SPEECH?window.FAM_SPEECH.forSpeech(text):text);u.lang=langPref==='ar'?'ar-AE':'en-GB';u.rate=1.02;speechSynthesis.speak(u)}catch(e){}};
   const called=()=>{famLog('Robot','Called by clap');const first=chat.hidden&&!log.children.length;
     if(chat.hidden){open(true);if(!first){const t=langPref==='ar'?'نعم يا عمر، كيف أقدر أساعدك؟':'Yes, Omar. How can I help you?';say(t)}}
@@ -713,9 +713,9 @@ spkSet(speakOn);spkB.onclick=()=>{spkSet(!speakOn);famLog('Robot',speakOn?'Read 
     if(v){try{await window.FAM_CLAP.start(called)}catch(e){v=false;if(!quiet)say(e&&e.name==='NotAllowedError'?'To call me with a clap, allow the microphone for this page in your browser settings.':'Clap to call is not available on this device.')}}
     else window.FAM_CLAP.stop();
     clapOn=v;cB.setAttribute('aria-pressed',v);cB.setAttribute('aria-label','Clap to call the robot: '+(v?'on':'off'));cB.title=v?'Clap to call is on: clap twice and I come. Tap to turn off':'Clap twice to call the robot. Tap to turn on';
-    try{localStorage.setItem('famClap',v?'1':'0')}catch(e){}return v};
+    if(!quiet)try{localStorage.setItem('famClap',v?'1':'0')}catch(e){}return v};
   cB.onclick=async()=>{const v=await setC(!clapOn);famLog('Robot',v?'Clap to call on':'Clap to call off');if(v)say('Clap to call is on. Clap twice any time and I will come. The sound stays on your device, nothing is recorded.')};
-  if(clapOn)setC(true,true);// on again next time he opens the page
+  if(clapOn)setC(true,true).then(v=>{if(v)famLog('Robot','Clap listening started','automatic')});// starts by itself whenever the page opens
 }
 {const SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=$('mic');
  if(!SR)mic.hidden=true;else{let rec=null,on=false,kept='',idle=null;
