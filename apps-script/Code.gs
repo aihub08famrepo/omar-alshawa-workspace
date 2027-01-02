@@ -235,7 +235,9 @@ const INBOX = 'Files Inbox', INBOX_HEAD = ['run', 'folder', 'part', 'data'];
 function inbox_() { const ss = book_(); let sh = ss.getSheetByName(INBOX); if (!sh) { sh = ss.insertSheet(INBOX); sh.getRange(1, 1, 1, 4).setValues([INBOX_HEAD]).setFontWeight('bold'); sh.setFrozenRows(1); } return sh; }
 function setupIndex() { inbox_(); }
 const relOf_ = p => decodeURIComponent(String(p || '')).replace(/\\/g, '/').replace(/^.*?\/?Documents\//i, '').replace(/^\/+|\/+$/g, '');
-function rootRel_(a) { const u = isMsLink_(a.data) ? a.data : a.url; let id = ''; try { id = (u.match(/[?&]id=([^&]+)/) || [])[1] || ''; } catch (e) {} return relOf_(id || u.replace(/^https:\/\/[^/]+/, '')); }
+function rootRel_(a) { const u = isMsLink_(a.data) ? a.data : a.url; let id = ''; try { id = (u.match(/[?&]id=([^&]+)/) || [])[1] || ''; } catch (e) {} const path = decodeURIComponent(id || u.replace(/^https:\/\/[^/]+/, '')); const who = ownerOf_(path); return (who ? '@' + who + '/' : '') + relOf_(path); }
+// whose OneDrive a link is in: '' for Grace's, else the personal-site id (e.g. omar_x_faminteriors_ae)
+function ownerOf_(s) { const m = String(s || '').match(/\/personal\/([^/?#]+)/i); return m && m[1].toLowerCase() !== OD_ME_ ? m[1].toLowerCase() : ''; }
 function index_() {
   const sh = inbox_(), n = sh.getLastRow() - 1; if (n < 1) return [];
   const v = sh.getRange(2, 1, n, 4).getValues();
@@ -253,17 +255,19 @@ function index_() {
 // The flow emails the list (base64 JSON between IDXSTART and IDXEND) to this account; this reads it into Files Inbox.
 function pullIndexMail() {
   const threads = GmailApp.search('subject:"OMAR-WS-INDEX" newer_than:7d', 0, 50);
-  const latest = {};
+  const latest = {}, site = {}, name = {};
   threads.forEach(t => t.getMessages().forEach(m => {
-    const folder = (m.getSubject().split('|')[1] || '').trim().replace(/^\/+/, ''); if (!folder) return; // the flow sends '/Marketing'
-    if (!latest[folder] || m.getDate() > latest[folder].getDate()) latest[folder] = m;
+    // Grace's flow: 'OMAR-WS-INDEX|/Marketing'. Mr. Omar's own flow adds his site: 'OMAR-WS-INDEX|/Projects|https://…/personal/omar_…'
+    const parts = m.getSubject().split('|'), fname = (parts[1] || '').trim().replace(/^\/+/, ''); if (!fname) return;
+    const st = (parts[2] || '').trim().replace(/\/+$/, ''), who = ownerOf_(st), folder = (who ? '@' + who + '/' : '') + fname;
+    if (!latest[folder] || m.getDate() > latest[folder].getDate()) { latest[folder] = m; site[folder] = who ? st + '/' : ''; name[folder] = fname; }
   }));
   const sh = inbox_(), rows = [];
   Object.keys(latest).forEach(folder => {
     const rx = /IDXSTART([A-Za-z0-9+\/=]+?)(?:IDXEND|$)/; // the end marker is optional
     const mm = latest[folder].getPlainBody().replace(/\s+/g, '').match(rx) || htmlText_(latest[folder].getBody()).match(rx); if (!mm) return;
     let list = []; try { list = JSON.parse(Utilities.newBlob(Utilities.base64Decode(mm[1])).getDataAsString('UTF-8')); } catch (e) { return; }
-    if (list && !Array.isArray(list)) list = flatTree_(list, folder); // the full folder tree (every level) from the SharePoint request
+    if (list && !Array.isArray(list)) list = flatTree_(list, name[folder], site[folder]); // the full folder tree (every level) from the SharePoint request
     const run = latest[folder].getDate().toISOString();
     let part = [], size = 2, n = 1; // keep each cell under the 50,000-character limit
     list.forEach(x => { const j = JSON.stringify(x); if (size + j.length + 1 > 45000 && part.length) { rows.push([run, folder, n++, '[' + part.join(',') + ']']); part = []; size = 2; } part.push(j); size += j.length + 1; });
@@ -282,14 +286,15 @@ function htmlText_(h) {
     .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/[\s\u200b\u00ad]+/g, '');
 }
 // the flow sends one folder as a tree (Files + Folders, up to 12 levels); turn it into the register's list
-const OD_SITE_ = 'https://famdevelopmentscom-my.sharepoint.com/personal/ladygrace_m_faminteriors_ae/';
-function flatTree_(tree, folder) {
+const OD_SITE_ = 'https://famdevelopmentscom-my.sharepoint.com/personal/ladygrace_m_faminteriors_ae/', OD_ME_ = 'ladygrace_m_faminteriors_ae';
+function flatTree_(tree, folder, siteUrl) {
+  const base = siteUrl || OD_SITE_, who = ownerOf_(base), pre = who ? '@' + who + '/' : '';
   const out = [], enc = p => p.split('/').map(encodeURIComponent).join('/');
   const arr = v => !v ? [] : Array.isArray(v) ? v : (v.results || []); // plain or 'verbose' SharePoint JSON
   if (tree && tree.d) tree = tree.d;
   const walk = (node, rel) => {
-    arr(node.Files).forEach(f => out.push({ n: f.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + f.Name), m: f.TimeLastModified || '', f: false }));
-    arr(node.Folders).forEach(d => { if (d.Name === 'Forms') return; out.push({ n: d.Name, p: 'Documents/' + rel + '/', l: OD_SITE_ + enc('Documents/' + rel + '/' + d.Name), m: '', f: true }); walk(d, rel + '/' + d.Name); });
+    arr(node.Files).forEach(f => out.push({ n: f.Name, p: 'Documents/' + pre + rel + '/', l: base + enc('Documents/' + rel + '/' + f.Name), m: f.TimeLastModified || '', f: false }));
+    arr(node.Folders).forEach(d => { if (d.Name === 'Forms') return; out.push({ n: d.Name, p: 'Documents/' + pre + rel + '/', l: base + enc('Documents/' + rel + '/' + d.Name), m: '', f: true }); walk(d, rel + '/' + d.Name); });
   };
   walk(tree, folder);
   return out;
