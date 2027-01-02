@@ -254,9 +254,9 @@ a{color:inherit}
 <div id="chat" role="dialog" aria-label="fäm assistant" hidden><div class="hd"><span class="av"><svg viewBox="0 0 100 100" aria-hidden="true"><defs><linearGradient id="fh2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4047"/><stop offset=".55" stop-color="#1b1f23"/><stop offset="1" stop-color="#0c0e10"/></linearGradient><linearGradient id="fs2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1114"/><stop offset="1" stop-color="#05070a"/></linearGradient><filter id="fg2" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="2.2" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g class="um" filter="url(#fg2)"><circle cx="40" cy="9" r="4.2" fill="#eaf4ff"/><circle cx="60" cy="9" r="4.2" fill="#eaf4ff"/></g><rect x="9" y="18" width="82" height="70" rx="30" fill="url(#fh2)" stroke="#ffffff26" stroke-width="1.2"/><path d="M24 25c8-4 44-4 52 0" stroke="#ffffff2e" stroke-width="2.4" fill="none" stroke-linecap="round"/><rect x="18" y="32" width="64" height="42" rx="19" fill="url(#fs2)" stroke="#ffffff14"/><g class="eyes" filter="url(#fg2)"><g class="eo"><rect x="33" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/><rect x="58" y="44" width="9" height="13" rx="4.5" fill="#eaf4ff"/></g><g class="eh" fill="none" stroke="#eaf4ff" stroke-width="3.4" stroke-linecap="round"><path d="M32.5 52q5-6.5 10 0"/><path d="M57.5 52q5-6.5 10 0"/></g></g><g class="mw" filter="url(#fg2)"><path class="sm" d="M41 63.5q9 7 18 0" stroke="#eaf4ff" stroke-width="3.2" fill="none" stroke-linecap="round"/></g></svg></span><b>fäm assistant<small><i></i>Online · chats and finds your documents</small></b><button id="lang" type="button" class="hb" aria-label="Reply language: English. Switch to Arabic" title="Reply language">EN</button><button id="clap" type="button" class="hb" aria-pressed="false" aria-label="Clap to call the robot: off" title="Clap twice to call the robot">👏</button><button id="spk" type="button" class="hb" aria-pressed="false" aria-label="Read answers aloud" title="Read answers aloud">🔈</button><button id="cx" type="button" aria-label="Close assistant">×</button></div><div id="log" aria-live="polite"></div><div id="chips2"></div><form id="ask2"><button type="button" id="att" aria-label="Attach a programme or document" title="Attach a programme (Primavera PDF, Excel or CSV)">📎</button><input type="file" id="attIn" accept=".pdf,.xlsx,.xls,.csv,.xlsm" hidden><button type="button" id="mic" aria-label="Speak to the assistant" title="Speak">🎙</button><input id="q2" placeholder="Message the fäm assistant…" autocomplete="off" aria-label="Message the fäm assistant"><button>Send</button></form></div>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="config.js?v=1798908402"></script>
+<script src="config.js?v=1798909582"></script>
 <script>window.FAM_LOG_URL=window.OMAR_WS_SCRIPT_URL;window.FAM_LOG_APP="Omar AlShawa Workspace";</script>
-<script src="famlog.js?v=1798908402"></script>
+<script src="famlog.js?v=1798909582"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -418,13 +418,13 @@ else{load();addEventListener('focus',()=>{if($('form').hidden&&!confirmId)load()
 }
 </script>
 
-<script src="folders.js?v=1798908402"></script>
-<script src="kb.js?v=1798908402"></script>
-<script src="prog.js?v=1798908402"></script>
-<script src="workflow.js?v=1798908402"></script>
-<script src="ar.js?v=1798908402"></script>
-<script src="speech.js?v=1798908402"></script>
-<script src="clap.js?v=1798908402"></script>
+<script src="folders.js?v=1798909582"></script>
+<script src="kb.js?v=1798909582"></script>
+<script src="prog.js?v=1798909582"></script>
+<script src="workflow.js?v=1798909582"></script>
+<script src="ar.js?v=1798909582"></script>
+<script src="speech.js?v=1798909582"></script>
+<script src="clap.js?v=1798909582"></script>
 <script>
 {
 /* fäm assistant: talks from its own rules (no paid AI service) and searches Microsoft 365 after Microsoft sign-in */
@@ -564,7 +564,8 @@ async function send(q){
   const KB=window.FAM_KB,r=KB?KB.answer(q,{apps:window.FAM_APPS||[]}):null;
   if(r&&r.id==='calc'){say(r.text);return}
   // follow-up about the file type of what he just asked for: "only the PDF", "the Word one", "I need the PNG", "give me the editable file"
-  if(window.__lastQ&&TYPEW.test(t)&&t.split(/\s+/).length<=8&&!/\b(villa|project|\d{3,4}|logo|letter ?head|brochure|fence|photos?|renders?|plans?)\b/.test(t.replace(TYPEW,''))){
+  const rest=t.replace(new RegExp(TYPEW.source,'g'),' ').replace(/\b(i|need|want|only|just|the|a|an|one|ones|file|files|version|format|copy|give|send|show|me|please|in|as|it|that|this|same|but|not|no|yes|instead|of|get|can|you|do|have|is|there|want|would|like|okay|ok)\b/g,' ').trim();
+  if(window.__lastQ&&TYPEW.test(t)&&!rest){
     const ty=ftype(t);if(ty){famLog('Robot','Asked for a file type',q,window.__lastQ+' · '+ty);await searchFiles(window.__lastQ+' '+ty,window.__lastQ+' '+ty);return}}
   if(window.__lastQ&&/\b(editable|original|source|open) (file|version|format)\b/.test(t)&&t.split(/\s+/).length<=8){await searchFiles(window.__lastQ+' docx',window.__lastQ+' docx');return}
   // the newest files in his folders
@@ -573,13 +574,14 @@ async function send(q){
     const fl=(b&&b.files)||[];famLog('Robot','Newest files',q,fl.length+' files');
     if(!fl.length){say('No new or updated files in your folders in the last two weeks.');return}
     const d=say(`Here are the newest files in your folders (last two weeks), ${fl.length>8?'the 8 newest of '+fl.length:fl.length}:`);d.appendChild(cards(fl.slice(0,8).map(fileItem)));return}
+  if(r&&r.score>=0.3&&/^(what( is| are|'s| does| do)|whats|define|meaning of|explain what|what stands for)\b/.test(t)&&!/\b(villa \d|project \d|\d{3,4}|send|give|find|show me)\b/.test(t)){reply(r);return}
   // he asks for files (photos, renders, plans, materials, brochure, videos, snags...): search his folders first, the prepared answers only if nothing is there
-  const FILEW=/\b(photos?|pictures?|pics?|images?|renders?|renderings?|3d|visuals?|interiors?|exteriors?|external|outside|inside|architect\w*|facade|elevations?|plans?|floor ?plans?|layouts?|drawings?|dwg|materials?|finish(es)?|legend|moodboard|brochures?|presentations?|combined|portfolio|pdfs?|videos?|clips?|snags?|snagging|model|marketing|logos?|letter ?heads?|signatures?|brand\w*|guidelines?|templates?|stationery|fonts?|typefaces?|profiles?|business cards?|fences?|fencing|posts?|instagram|social media|banners?|signage|printed|websites?|linktree|crane|teaser|word|docx?|excel|xlsx?|png|jpe?g|illustrator|vector|zip)\b/;
+  const FILEW=/\b(photos?|pictures?|pics?|images?|renders?|renderings?|3d|visuals?|interiors?|exteriors?|external|outside|inside|architect\w*|facade|elevations?|plans?|floor ?plans?|layouts?|drawings?|dwg|materials?|finish(es)?|legend|moodboard|brochures?|presentations?|combined|portfolio|pdfs?|videos?|clips?|snags?|snagging|model|marketing|logos?|letter ?heads?|signatures?|brand\w*|guidelines?|templates?|stationery|fonts?|typefaces?|profiles?|business cards?|fences?|fencing|posts?|instagram|social media|banners?|signage|printed|websites?|linktree|crane|teaser|word|docx?|excel|xlsx?|png|jpe?g|illustrator|vector|zip|area|calculations?|amenities|bedrooms|furniture|specs?|specifications?|boq|quotations?|contracts?|invoices?|reports?|minutes|certificates?|warranty|handover|manuals?|permits?|noc|approvals?|transmittals?|drawings?)\b/;
   const MKTW=/\b(logos?|letter ?heads?|signatures?|brand\w*|guidelines?|templates?|stationery|fonts?|typefaces?|brochures?|profiles?|business cards?|fences?|fencing|posts?|instagram|social media|banners?|signage|printed|websites?|linktree|crane|teaser)\b/;
   const PLACEW=/\b(villa|villas|apartment|project|city walk|rp one|twin)\b|\b\d{3,4}\b/;
   if(FILEW.test(t)&&(PLACEW.test(t)||MKTW.test(t)||/\b(photos?|pictures?|renders?|images?|videos?)\b/.test(t))&&!/^(what is|what are|what's|whats|explain|define|meaning of|how (do|does|should|to))\b/.test(t)){
     const n=await searchFiles(q,t,false,false,false,true);if(n)return;
-    if(r&&r.score>=0.45){reply(r);return}await searchFiles(q,t);return}
+    if(r&&r.score>=0.45&&!/\b(villa|project|plot)\s*\d|\b\d{3,4}\b/.test(t)){reply(r);return}await searchFiles(q,t);return}
   // follow-up questions about the programme he just sent
   const fu=lastProg&&window.FAM_PROG.followUp(q,lastProg);if(fu&&!SEARCHV.test(t)){say(fu);return}
   // look inside an app
