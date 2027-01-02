@@ -338,6 +338,20 @@ function idxSearch_(q, type, limit) {
   if (only) r0 = r0.filter(x => String(x.where || '').toLowerCase().indexOf(only) >= 0);
   return brandFilter_(q, r0).slice(0, limit || 20);
 }
+// words he says that are, in order, part of a file name ("visual direction", "investment teaser")
+function exactName_(q, type, limit) {
+  const words = String(q).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
+    .filter(w => w && !/^(i|need|want|the|a|an|of|for|me|give|send|show|find|get|please|can|you|my|our|file|files|document|documents|pdf|word|png|jpg|in|from|check|open|hello|hi)$/.test(w));
+  if (words.length < 2) return [];
+  const phrase = words.join(' '), roots = idxApps_(), out = [];
+  index_().forEach(x => {
+    if (x.folder) return; const r = roots.find(o => under_(x.rel, o.root)); if (!r) return;
+    const nm = x.name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\.[a-z0-9]+$/, '').replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ');
+    if (type && !new RegExp('\\.' + type + 'x?$', 'i').test(x.name)) return;
+    if ((' ' + nm + ' ').indexOf(' ' + phrase + ' ') >= 0) { const row = idxRow_(x, r.a); row.score = 9; out.push(row); }
+  });
+  return out.sort((a, b) => String(b.modified).localeCompare(String(a.modified))).slice(0, limit || 20);
+}
 // the fäm companies: asking for one company's logo/letterhead must not bring the others (Nordic, Holding, PMC...)
 const BRANDS_ = { interior: /interior/, holding: /holding/, pmc: /\bpmc\b/, contracting: /contracting/, development: /development/, mep: /\bmep\b/, nordic: /nordic/, techlab: /tech ?lab/ };
 function brandFilter_(q, rows) {
@@ -351,6 +365,7 @@ function brandFilter_(q, rows) {
   return keep.length ? keep : rows;
 }
 function idxSearchMain_(q, type, limit) {
+  const exact = exactName_(q, type, limit); if (exact.length) return exact;
   q = String(q).replace(/\b(villa|v)\s*(\d{1,3})((?:\s+\d{1,2})+)\b/gi, (m, w, d, r) => w + ' ' + d + r.replace(/\s+/g, ''));
   let r = idxSearch1_(q, type, limit, false);
   if (!r.length) r = idxSearch1_(q, type, limit, true); // nothing with every word: keep only the villa/project number and the kind of file
@@ -372,9 +387,12 @@ const CONCEPTS_ = [
   [/^(signature|signatures)$/, ['signature']],
   [/^(brand|branding|guideline|guidelines|identity)$/, ['brand', 'guideline', 'visual direction']],
   [/^(font|fonts|typeface|typography)$/, ['font']],
-  [/^(social|instagram|insta|post|posts|story|stories|linkedin|facebook|tiktok)$/, ['social media', 'instagram', 'post', 'linkedin']],
+  [/^(social|instagram|insta|post|posts|story|stories|facebook|tiktok)$/, ['social media', 'instagram', 'post']],
+  [/^(linkedin)$/, ['linkedin']],
   [/^(website|websites|web|webpage)$/, ['website']],
-  [/^(signage|signboard|sign|hoarding|banner|banners|printed|print|printing)$/, ['signage', 'printed', 'banner', 'hoarding']],
+  [/^(signage|signboard|sign|signs|hoarding)$/, ['signage', 'sign', 'hoarding']],
+  [/^(banner|banners)$/, ['banner']],
+  [/^(printed|print|printing|prints)$/, ['printed', 'print']],
   [/^(fence|fences|fencing)$/, ['fence', 'fencing']],
   [/^(card|cards|businesscard)$/, ['business card', 'card']],
   [/^(crane|cranes)$/, ['crane']],
@@ -397,7 +415,7 @@ function idxSearch1_(q, type, limit, relaxed) {
   const roots = idxApps_(), out = [];
   index_().forEach(x => {
     if (x.folder) return; const r = roots.find(o => under_(x.rel, o.root)); if (!r) return;
-    const hay = (x.name + ' ' + x.rel + ' ' + r.a.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[_\-.]/g, ' ');
+    const hay = (x.name + ' ' + x.rel + ' ' + r.a.name).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\b([a-d]) ?, ?([a-d]) ?, ?([a-d]) ?, ?([a-d])\b/g, '$1$2$3$4 $1 $2 $3 $4').replace(/[_\-.]/g, ' ');
     if (type && !new RegExp('\\.' + type + 'x?$', 'i').test(x.name)) return;
     if (img && !/\.(jpe?g|png|heic|webp|gif|tiff?)$/i.test(x.name)) return;
     if (vid && !/\.(mp4|mov|m4v|avi|wmv|webm)$/i.test(x.name)) return;
