@@ -81,9 +81,18 @@
       return best || tok;
     });
   }
+  const DW = 'oh|o|zero|one|two|to|too|three|four|for|five|six|seven|eight|nine|\\d';
   function fix(text) {
     let t = ' ' + String(text || '') + ' ';
     for (const [re, to] of RULES) t = t.replace(re, to);
+    // the way the team says the villas: "triple one" = 111, "double oh two" = 002, "ten ten" = 1010
+    t = t.replace(new RegExp('\\b(double|triple)\\s+(' + DW + ')\\b', 'gi'), (m, k, d) => (d + ' ').repeat(/triple/i.test(k) ? 3 : 2).trim());
+    t = t.replace(/\bten[\s-]+ten\b/gi, '1010');
+    // a villa number said digit by digit without "villa" in front ("six oh six photos"): make it the villa when it is one of his
+    if (villas.length) t = t.replace(new RegExp('(^|[^a-z])((?:(?:' + DW + ')\\s+){2,3}(?:' + DW + '))(?=\\s|$)', 'gi'), (m, pre, run) => {
+      const d = run.toLowerCase().split(/\s+/).map(x => /^\d$/.test(x) ? x : NUM[x]).join('');
+      return /^\d{3,4}$/.test(d) && villas.includes(d) && !/villa\s*$/i.test(t.slice(0, t.indexOf(m) + pre.length)) ? pre + 'Villa ' + d : m;
+    });
     t = t.replace(/\b(villa\s+(?:to|too|two|2)\s+)(?:auto|otto|oto)\b/gi, '$1oh two'); // "villa two-oh-two" heard as "villa to auto"
     t = t.replace(/\b(villa\s+)(?:to|too)\s+(?=(?:oh|o|zero|one|two|three|four|five|six|seven|eight|nine|\d)\b)/gi, '$1two '); // "villa to oh two"
     t = t.replace(/\b(villa\s+)(?:to|too|two)\s+(?=photos?\b|pictures?\b|renders?\b)/gi, '$12 '); // "villa to photo": the number got swallowed, matched to his villas below
@@ -111,6 +120,23 @@
     let best = cands[0]; cands.forEach(c => { if (c.score > best.score) best = c; });
     return best.f;
   }
-  const api = { fix, pick, setVocab, numbersAfter };
+  // how the robot SAYS a villa number: 606 "six oh six", 111 "triple one", 002 "double oh two", 1010 "ten ten", 222 and 444 "Twin Villa"
+  const WORD = ['oh', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+  function sayNumber(d) {
+    if (/^(\d)\1\1$/.test(d)) return 'triple ' + WORD[+d[0]];
+    if (d.length === 4 && d.slice(0, 2) === d.slice(2) && d[0] !== '0') return d.slice(0, 2) === '10' ? 'ten ten' : (WORD[+d[0]] + ' ' + WORD[+d[1]] + ' ' + WORD[+d[0]] + ' ' + WORD[+d[1]]);
+    let out = [], i = 0;
+    while (i < d.length) { if (d[i] === d[i + 1] && d[i] !== d[i + 2]) { out.push('double ' + WORD[+d[i]]); i += 2; } else { out.push(WORD[+d[i]]); i++; } }
+    return out.join(' ');
+  }
+  function forSpeech(text) {
+    let t = String(text || '');
+    t = t.replace(/\b(?:villas?\s*)?(?:222\s*(?:&|and|-|\/|,)\s*444|444\s*(?:&|and|-|\/|,)\s*222)\b/gi, 'Twin Villa');
+    t = t.replace(/\b(villa|v)\s*(222|444)\b/gi, 'Twin Villa');
+    t = t.replace(/\b(villa|v|project|plot|unit)\s*[-_]?\s*(\d{3,4})\b/gi, (m, w, d) => (/^v$/i.test(w) ? 'Villa' : w) + ' ' + sayNumber(d));
+    if (villas.length) t = t.replace(/(^|[^\w.])(\d{3,4})(?=[^\w]|$)/g, (m, pre, d) => villas.includes(d) ? pre + (d === '222' || d === '444' ? 'Twin Villa' : sayNumber(d)) : m);
+    return t;
+  }
+  const api = { fix, pick, setVocab, numbersAfter, forSpeech, sayNumber };
   if (typeof module !== 'undefined') module.exports = api; else root.FAM_SPEECH = api;
 })(typeof window !== 'undefined' ? window : globalThis);
